@@ -1,5 +1,7 @@
 project:
   title: "rQuarto_evt_operational_loss"
+  output-dir: docs
+  render:
+    - index.qmd
 
 editor: visual
-

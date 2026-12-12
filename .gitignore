@@ -1,0 +1,10 @@
+.venv/
+.quarto/
+__pycache__/
+.DS_Store
+.Rhistory
+data/sim_losses.csv.gz
+
+/.quarto/
+**/*.quarto_ipynb
+docs/output/
