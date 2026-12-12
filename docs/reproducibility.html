@@ -277,6 +277,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
+<p><strong>How to read the table.</strong> Each row is one piece of software behind these results, with its version. “Packages” says whether the R add-ons installed when the page was built match the list saved with the project. The rows starting “Python” are the versions the project requires for the scripts that generate the data.</p>
+<p><strong>What the table tells you.</strong> Matching these versions gives the best chance of reproducing the same numbers. If yours differ, small differences may come from the software, not the analysis. The simulated and fitted tail figures are the ones most likely to shift, so compare those first after any upgrade.</p>
 </section>
 <section id="pipeline" class="level2">
 <h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
@@ -330,7 +332,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>The data are synthetic: a two-part mixture of routine log-normal losses and heavy-tailed Pareto losses, with settings in <code>params.yaml</code>. The checksums below identify the files used in this build. <code>sim_losses.csv.gz</code> is left out because it is rebuilt by script and not stored in the repository.</p>
+<p>The data are synthetic: a two-part mixture of routine log-normal losses and heavy-tailed Pareto losses, with settings in <code>params.yaml</code>. <code>sim_losses.csv.gz</code> is left out because it is rebuilt by script and not stored in the repository.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-striped table-hover table-condensed caption-top table-sm small">
@@ -426,6 +428,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
+<p><strong>How to read the table.</strong> Each row is one data file, with its size in kilobytes. The MD5 column is a checksum: a short fingerprint computed from the file’s exact contents, so changing even one character gives a completely different one. All these files are created by the project’s own scripts, not downloaded.</p>
+<p><strong>What the table tells you.</strong> Anyone rebuilding the project can compare their fingerprints with these. If all match, they are working from identical data and results. A mismatch shows exactly which file differs, which is the place to start looking before questioning any figure elsewhere on the site.</p>
 </section>
 <section id="parameters" class="level2">
 <h2 class="anchored" data-anchor-id="parameters">Parameters and seeds</h2>
@@ -491,7 +495,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="tests" class="level2">
 <h2 class="anchored" data-anchor-id="tests">Tests</h2>
-<p>Core functions are covered by <code>testthat</code> tests in <code>tests/</code>. Run them with <code>make test</code>. The table shows the result of running them during this build.</p>
+<p>Core functions are covered by <code>testthat</code> tests in <code>tests/</code>. Run them with <code>make test</code>.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-striped table-hover table-condensed caption-top table-sm small">
@@ -518,6 +522,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
+<p><strong>How to read the table.</strong> Each row is one file of automated checks on the code. “Tests” counts groups of checks and “Expectations” the individual checks within them. The last three columns count those that failed, stopped with an error or were skipped. The results come from running the checks while this page was built.</p>
+<p><strong>What the table tells you.</strong> All 16 checks ran, with 0 failures and 0 skipped. A failure would have stopped the build. Passing shows that the core calculations behave as intended on test cases. It does not show that the models suit the data or that the conclusions are right.</p>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Known limitations</h2>
@@ -1248,134 +1254,146 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
 <span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a><span class="fu">## Pipeline {#pipeline}</span></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row is one piece of software behind these results, with its version. “Packages” says whether the R add-ons installed when the page was built match the list saved with the project. The rows starting “Python” are the versions the project requires for the scripts that generate the data.</span>
 <span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Script <span class="pp">|</span> What it does <span class="pp">|</span> Main outputs <span class="pp">|</span></span>
-<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a><span class="pp">|:---|:---|:---|</span></span>
-<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`scripts/dgp.py`</span> <span class="pp">|</span> The data-generating process, shared by the three Python scripts <span class="pp">|</span> none <span class="pp">|</span></span>
-<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`scripts/generate_losses.py`</span> <span class="pp">|</span> Draws the loss register and mean excess values <span class="pp">|</span> <span class="in">`loss_register.csv`</span>, <span class="in">`threshold_diagnostics.csv`</span> <span class="pp">|</span></span>
-<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`scripts/oracle_truth.py`</span> <span class="pp">|</span> Simulates the true tail values from the generator <span class="pp">|</span> <span class="in">`oracle_truth.csv`</span> <span class="pp">|</span></span>
-<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`scripts/compute_evt.R`</span> <span class="pp">|</span> Fits the models, intervals, tests, annual aggregate and figures <span class="pp">|</span> model CSVs, <span class="in">`output/*.png`</span> <span class="pp">|</span></span>
-<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`scripts/sampling_losses.py`</span> <span class="pp">|</span> Draws fresh five-year registers <span class="pp">|</span> <span class="in">`sim_losses.csv.gz`</span> <span class="pp">|</span></span>
-<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`scripts/sampling_study.R`</span> <span class="pp">|</span> Refits each method to every fresh register <span class="pp">|</span> <span class="in">`sampling_*.csv`</span> <span class="pp">|</span></span>
-<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>The fitting functions are in <span class="in">`R/models.R`</span>. Pages only read the results, through <span class="in">`R/00_setup.R`</span>.</span>
-<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a><span class="fu">## Data {#data}</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** Matching these versions gives the best chance of reproducing the same numbers. If yours differ, small differences may come from the software, not the analysis. The simulated and fitted tail figures are the ones most likely to shift, so compare those first after any upgrade.</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a><span class="fu">## Pipeline {#pipeline}</span></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Script <span class="pp">|</span> What it does <span class="pp">|</span> Main outputs <span class="pp">|</span></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a><span class="pp">|:---|:---|:---|</span></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`scripts/dgp.py`</span> <span class="pp">|</span> The data-generating process, shared by the three Python scripts <span class="pp">|</span> none <span class="pp">|</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`scripts/generate_losses.py`</span> <span class="pp">|</span> Draws the loss register and mean excess values <span class="pp">|</span> <span class="in">`loss_register.csv`</span>, <span class="in">`threshold_diagnostics.csv`</span> <span class="pp">|</span></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`scripts/oracle_truth.py`</span> <span class="pp">|</span> Simulates the true tail values from the generator <span class="pp">|</span> <span class="in">`oracle_truth.csv`</span> <span class="pp">|</span></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`scripts/compute_evt.R`</span> <span class="pp">|</span> Fits the models, intervals, tests, annual aggregate and figures <span class="pp">|</span> model CSVs, <span class="in">`output/*.png`</span> <span class="pp">|</span></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`scripts/sampling_losses.py`</span> <span class="pp">|</span> Draws fresh five-year registers <span class="pp">|</span> <span class="in">`sim_losses.csv.gz`</span> <span class="pp">|</span></span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`scripts/sampling_study.R`</span> <span class="pp">|</span> Refits each method to every fresh register <span class="pp">|</span> <span class="in">`sampling_*.csv`</span> <span class="pp">|</span></span>
 <span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>The data are synthetic: a two-part mixture of routine log-normal losses and heavy-tailed Pareto losses, with settings in <span class="in">`params.yaml`</span>. The checksums below identify the files used in this build. <span class="in">`sim_losses.csv.gz`</span> is left out because it is rebuilt by script and not stored in the repository.</span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>The fitting functions are in <span class="in">`R/models.R`</span>. Pages only read the results, through <span class="in">`R/00_setup.R`</span>.</span>
 <span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a><span class="in">```{r data-checksums}</span></span>
-<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>data_files <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>  <span class="st">"loss_register.csv"</span>, <span class="st">"threshold_diagnostics.csv"</span>, <span class="st">"oracle_truth.csv"</span>,</span>
-<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>  <span class="st">"gpd_fit.csv"</span>, <span class="st">"lognormal_fits.csv"</span>, <span class="st">"capital_comparison.csv"</span>, <span class="st">"exceedance_rates.csv"</span>,</span>
-<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>  <span class="st">"threshold_sensitivity.csv"</span>, <span class="st">"stability_results.csv"</span>, <span class="st">"gof_tests.csv"</span>, <span class="st">"qq_pp_data.csv"</span>,</span>
-<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>  <span class="st">"return_level_data.csv"</span>, <span class="st">"aggregate_capital.csv"</span>, <span class="st">"sampling_study.csv"</span>,</span>
-<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>  <span class="st">"sampling_summary.csv"</span>, <span class="st">"sampling_checks.csv"</span></span>
-<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>data_paths <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="st">"data"</span>, data_files)</span>
-<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
-<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a>  <span class="at">File =</span> data_files,</span>
-<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Size (KB)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">number</span>(<span class="fu">file.size</span>(data_paths) <span class="sc">/</span> <span class="fl">1e3</span>, <span class="at">accuracy =</span> <span class="fl">0.1</span>),</span>
-<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a>  <span class="at">MD5 =</span> <span class="fu">unname</span>(tools<span class="sc">::</span><span class="fu">md5sum</span>(data_paths))</span>
-<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
-<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a><span class="fu">## Parameters and seeds {#parameters}</span></span>
-<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a>All settings are in <span class="in">`params.yaml`</span> and are assumptions about a fictional institution; none is calibrated to a real loss database. The register uses two seeded streams (one for the Pareto draws, one for everything else). The oracle, the bootstraps, the aggregate simulation and the sampling study each have their own seed.</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a><span class="fu">## Data {#data}</span></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>The data are synthetic: a two-part mixture of routine log-normal losses and heavy-tailed Pareto losses, with settings in <span class="in">`params.yaml`</span>. <span class="in">`sim_losses.csv.gz`</span> is left out because it is rebuilt by script and not stored in the repository.</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a><span class="in">```{r data-checksums}</span></span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>data_files <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>  <span class="st">"loss_register.csv"</span>, <span class="st">"threshold_diagnostics.csv"</span>, <span class="st">"oracle_truth.csv"</span>,</span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>  <span class="st">"gpd_fit.csv"</span>, <span class="st">"lognormal_fits.csv"</span>, <span class="st">"capital_comparison.csv"</span>, <span class="st">"exceedance_rates.csv"</span>,</span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>  <span class="st">"threshold_sensitivity.csv"</span>, <span class="st">"stability_results.csv"</span>, <span class="st">"gof_tests.csv"</span>, <span class="st">"qq_pp_data.csv"</span>,</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>  <span class="st">"return_level_data.csv"</span>, <span class="st">"aggregate_capital.csv"</span>, <span class="st">"sampling_study.csv"</span>,</span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a>  <span class="st">"sampling_summary.csv"</span>, <span class="st">"sampling_checks.csv"</span></span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a>data_paths <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="st">"data"</span>, data_files)</span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a>  <span class="at">File =</span> data_files,</span>
+<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Size (KB)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">number</span>(<span class="fu">file.size</span>(data_paths) <span class="sc">/</span> <span class="fl">1e3</span>, <span class="at">accuracy =</span> <span class="fl">0.1</span>),</span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a>  <span class="at">MD5 =</span> <span class="fu">unname</span>(tools<span class="sc">::</span><span class="fu">md5sum</span>(data_paths))</span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
+<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon="false" collapse="true"}</span>
-<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a><span class="fu">## params.yaml</span></span>
-<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a><span class="in">```{r params-yaml}</span></span>
-<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
-<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"```yaml</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste</span>(<span class="fu">readLines</span>(<span class="st">"params.yaml"</span>), <span class="at">collapse =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">```</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">sep =</span> <span class="st">""</span>)</span>
-<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a><span class="fu">## Tests {#tests}</span></span>
-<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a>Core functions are covered by <span class="in">`testthat`</span> tests in <span class="in">`tests/`</span>. Run them with <span class="in">`make test`</span>. The table shows the result of running them during this build.</span>
-<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a><span class="in">```{r tests}</span></span>
-<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>test_res <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(</span>
-<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a>  testthat<span class="sc">::</span><span class="fu">test_dir</span>(<span class="st">"tests/testthat"</span>, <span class="at">reporter =</span> <span class="st">"silent"</span>, <span class="at">stop_on_failure =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row is one data file, with its size in kilobytes. The MD5 column is a checksum: a short fingerprint computed from the file's exact contents, so changing even one character gives a completely different one. All these files are created by the project's own scripts, not downloaded.</span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** Anyone rebuilding the project can compare their fingerprints with these. If all match, they are working from identical data and results. A mismatch shows exactly which file differs, which is the place to start looking before questioning any figure elsewhere on the site.</span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a><span class="fu">## Parameters and seeds {#parameters}</span></span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a>All settings are in <span class="in">`params.yaml`</span> and are assumptions about a fictional institution; none is calibrated to a real loss database. The register uses two seeded streams (one for the Pareto draws, one for everything else). The oracle, the bootstraps, the aggregate simulation and the sampling study each have their own seed.</span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon="false" collapse="true"}</span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a><span class="fu">## params.yaml</span></span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a><span class="in">```{r params-yaml}</span></span>
+<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"```yaml</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste</span>(<span class="fu">readLines</span>(<span class="st">"params.yaml"</span>), <span class="at">collapse =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">```</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">sep =</span> <span class="st">""</span>)</span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a><span class="fu">## Tests {#tests}</span></span>
 <span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a>test_res <span class="sc">|&gt;</span></span>
-<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">Tests =</span> <span class="fu">n</span>(), <span class="at">Expectations =</span> <span class="fu">sum</span>(nb), <span class="at">Failed =</span> <span class="fu">sum</span>(failed),</span>
-<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a>            <span class="at">Errors =</span> <span class="fu">sum</span>(error), <span class="at">Skipped =</span> <span class="fu">sum</span>(skipped), <span class="at">.by =</span> file) <span class="sc">|&gt;</span></span>
-<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="st">`</span><span class="at">Test file</span><span class="st">`</span> <span class="ot">=</span> file) <span class="sc">|&gt;</span></span>
-<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
-<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a><span class="fu">## Known limitations {#limitations}</span></span>
-<span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a><span class="fu">### Limits of reproducibility {#repro-limits}</span></span>
-<span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Bit-for-bit equality is expected only on the same platform and package versions. Floating-point and linear algebra differences across machines can change low-order digits.</span>
-<span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Rebuilding depends on the pinned R and Python packages remaining available from their repositories.</span>
-<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Pages request web fonts from Google Fonts when viewed. This affects appearance only.</span>
-<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Quarto versions affect rendering, not the numbers.</span>
-<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a><span class="fu">### Model limitations {#sec-limitations}</span></span>
-<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**The data are synthetic.** The generator has independent events: no loss clustering, trend or dependence between business lines.</span>
-<span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**The repeated-sampling results describe this generator only,** with a fixed share of tail losses in every register. They are not a general ranking of methods.</span>
-<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**GPD intervals are incomplete.** They hold the exceedance rate at its observed value and ignore uncertainty about the threshold, which alone moves the 99.9% single-loss VaR from <span class="in">`r eur_k(min(sensitivity$VaR[sensitivity$confidence_level == 0.999]))`</span> to <span class="in">`r eur_k(max(sensitivity$VaR[sensitivity$confidence_level == 0.999]))`</span>.</span>
-<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**The threshold was judged on diagnostics that do not settle it,** and it sits close to where the generator's heavy tail begins.</span>
-<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**No block-maxima check.** A cross-check using the Generalized Extreme Value (GEV) distribution is not informative with five annual maxima and is omitted.</span>
-<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**Loss timing is simplified.** Recoveries are netted at the event date; reporting delays and late-developing losses are ignored.</span>
-<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a>What could change the conclusions (none of these has been tested):</span>
-<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> If <span class="pp">|</span> Then <span class="pp">|</span></span>
-<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a><span class="pp">|:---|:---|</span></span>
-<span id="cb4-129"><a href="#cb4-129" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> The true tail were much lighter or heavier <span class="pp">|</span> The ordering and size of each model's error could differ <span class="pp">|</span></span>
-<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Losses clustered in time <span class="pp">|</span> Bad years would likely be worse than the Poisson model implies <span class="pp">|</span></span>
-<span id="cb4-131"><a href="#cb4-131" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Far more years of comparable data were available <span class="pp">|</span> GPD intervals would be expected to narrow <span class="pp">|</span></span>
-<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-133"><a href="#cb4-133" aria-hidden="true" tabindex="-1"></a>What real data would replace:</span>
-<span id="cb4-134"><a href="#cb4-134" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-135"><a href="#cb4-135" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Assumption <span class="pp">|</span> Replacement <span class="pp">|</span></span>
-<span id="cb4-136"><a href="#cb4-136" aria-hidden="true" tabindex="-1"></a><span class="pp">|:---|:---|</span></span>
-<span id="cb4-137"><a href="#cb4-137" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Generated loss register <span class="pp">|</span> The institution's internal loss database <span class="pp">|</span></span>
-<span id="cb4-138"><a href="#cb4-138" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Two-part severity mixture <span class="pp">|</span> Internal losses, supplemented by external consortium data for the tail <span class="pp">|</span></span>
-<span id="cb4-139"><a href="#cb4-139" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Poisson event counts <span class="pp">|</span> Observed annual counts, tested for clustering <span class="pp">|</span></span>
-<span id="cb4-140"><a href="#cb4-140" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Recovery rates <span class="pp">|</span> Recorded recoveries with their dates <span class="pp">|</span></span>
-<span id="cb4-141"><a href="#cb4-141" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-142"><a href="#cb4-142" aria-hidden="true" tabindex="-1"></a>**How to use the results.** Use them to see how method and sample size affect a tail figure. Do not use the euro amounts as a benchmark for any real institution. With real data there is no true value to score against.</span>
-<span id="cb4-143"><a href="#cb4-143" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-144"><a href="#cb4-144" aria-hidden="true" tabindex="-1"></a><span class="fu">## Licenses {#licenses}</span></span>
-<span id="cb4-145"><a href="#cb4-145" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-146"><a href="#cb4-146" aria-hidden="true" tabindex="-1"></a>The code on this site is released under the <span class="co">[</span><span class="ot">MIT License</span><span class="co">](license.qmd)</span>. The loss data are generated by the project's code and carry the same license. Third-party software keeps its own terms:</span>
-<span id="cb4-147"><a href="#cb4-147" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-148"><a href="#cb4-148" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Software <span class="pp">|</span> Terms <span class="pp">|</span></span>
-<span id="cb4-149"><a href="#cb4-149" aria-hidden="true" tabindex="-1"></a><span class="pp">|:---|:---|</span></span>
-<span id="cb4-150"><a href="#cb4-150" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages <span class="in">`evd`</span> (GPL-3), <span class="in">`knitr`</span> (GPL), <span class="in">`sessioninfo`</span> (GPL-2) <span class="pp">|</span> <span class="co">[</span><span class="ot">evd</span><span class="co">](https://cran.r-project.org/package=evd)</span>, <span class="co">[</span><span class="ot">knitr</span><span class="co">](https://cran.r-project.org/package=knitr)</span>, <span class="co">[</span><span class="ot">sessioninfo</span><span class="co">](https://cran.r-project.org/package=sessioninfo)</span> <span class="pp">|</span></span>
-<span id="cb4-151"><a href="#cb4-151" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages <span class="in">`tidyverse`</span>, <span class="in">`scales`</span>, <span class="in">`patchwork`</span>, <span class="in">`ragg`</span>, <span class="in">`kableExtra`</span>, <span class="in">`testthat`</span>, <span class="in">`renv`</span> (MIT) <span class="pp">|</span> Package pages on <span class="co">[</span><span class="ot">CRAN</span><span class="co">](https://cran.r-project.org/)</span> <span class="pp">|</span></span>
-<span id="cb4-152"><a href="#cb4-152" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R package <span class="in">`yaml`</span> (BSD 3-Clause) <span class="pp">|</span> <span class="co">[</span><span class="ot">yaml</span><span class="co">](https://cran.r-project.org/package=yaml)</span> <span class="pp">|</span></span>
-<span id="cb4-153"><a href="#cb4-153" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Python <span class="in">`numpy`</span>, <span class="in">`scipy`</span>, <span class="in">`pandas`</span> (BSD 3-Clause) <span class="pp">|</span> <span class="co">[</span><span class="ot">numpy</span><span class="co">](https://github.com/numpy/numpy/blob/main/LICENSE.txt)</span>, <span class="co">[</span><span class="ot">scipy</span><span class="co">](https://github.com/scipy/scipy/blob/main/LICENSE.txt)</span>, <span class="co">[</span><span class="ot">pandas</span><span class="co">](https://github.com/pandas-dev/pandas/blob/main/LICENSE)</span> <span class="pp">|</span></span>
-<span id="cb4-154"><a href="#cb4-154" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Python <span class="in">`PyYAML`</span> (MIT) <span class="pp">|</span> <span class="co">[</span><span class="ot">PyYAML</span><span class="co">](https://github.com/yaml/pyyaml/blob/main/LICENSE)</span> <span class="pp">|</span></span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a>Core functions are covered by <span class="in">`testthat`</span> tests in <span class="in">`tests/`</span>. Run them with <span class="in">`make test`</span>.</span>
+<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a><span class="in">```{r tests}</span></span>
+<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a>test_res <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(</span>
+<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a>  testthat<span class="sc">::</span><span class="fu">test_dir</span>(<span class="st">"tests/testthat"</span>, <span class="at">reporter =</span> <span class="st">"silent"</span>, <span class="at">stop_on_failure =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1"></a>test_res <span class="sc">|&gt;</span></span>
+<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">Tests =</span> <span class="fu">n</span>(), <span class="at">Expectations =</span> <span class="fu">sum</span>(nb), <span class="at">Failed =</span> <span class="fu">sum</span>(failed),</span>
+<span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a>            <span class="at">Errors =</span> <span class="fu">sum</span>(error), <span class="at">Skipped =</span> <span class="fu">sum</span>(skipped), <span class="at">.by =</span> file) <span class="sc">|&gt;</span></span>
+<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="st">`</span><span class="at">Test file</span><span class="st">`</span> <span class="ot">=</span> file) <span class="sc">|&gt;</span></span>
+<span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
+<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row is one file of automated checks on the code. “Tests” counts groups of checks and “Expectations” the individual checks within them. The last three columns count those that failed, stopped with an error or were skipped. The results come from running the checks while this page was built.</span>
+<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** All <span class="in">`r sum(test_res$nb)`</span> checks ran, with <span class="in">`r sum(test_res$failed)`</span> failures and <span class="in">`r sum(test_res$skipped)`</span> skipped. A failure would have stopped the build. Passing shows that the core calculations behave as intended on test cases. It does not show that the models suit the data or that the conclusions are right.</span>
+<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a><span class="fu">## Known limitations {#limitations}</span></span>
+<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a><span class="fu">### Limits of reproducibility {#repro-limits}</span></span>
+<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Bit-for-bit equality is expected only on the same platform and package versions. Floating-point and linear algebra differences across machines can change low-order digits.</span>
+<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Rebuilding depends on the pinned R and Python packages remaining available from their repositories.</span>
+<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Pages request web fonts from Google Fonts when viewed. This affects appearance only.</span>
+<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Quarto versions affect rendering, not the numbers.</span>
+<span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a><span class="fu">### Model limitations {#sec-limitations}</span></span>
+<span id="cb4-129"><a href="#cb4-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**The data are synthetic.** The generator has independent events: no loss clustering, trend or dependence between business lines.</span>
+<span id="cb4-131"><a href="#cb4-131" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**The repeated-sampling results describe this generator only,** with a fixed share of tail losses in every register. They are not a general ranking of methods.</span>
+<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**GPD intervals are incomplete.** They hold the exceedance rate at its observed value and ignore uncertainty about the threshold, which alone moves the 99.9% single-loss VaR from <span class="in">`r eur_k(min(sensitivity$VaR[sensitivity$confidence_level == 0.999]))`</span> to <span class="in">`r eur_k(max(sensitivity$VaR[sensitivity$confidence_level == 0.999]))`</span>.</span>
+<span id="cb4-133"><a href="#cb4-133" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**The threshold was judged on diagnostics that do not settle it,** and it sits close to where the generator's heavy tail begins.</span>
+<span id="cb4-134"><a href="#cb4-134" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**No block-maxima check.** A cross-check using the Generalized Extreme Value (GEV) distribution is not informative with five annual maxima and is omitted.</span>
+<span id="cb4-135"><a href="#cb4-135" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**Loss timing is simplified.** Recoveries are netted at the event date; reporting delays and late-developing losses are ignored.</span>
+<span id="cb4-136"><a href="#cb4-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-137"><a href="#cb4-137" aria-hidden="true" tabindex="-1"></a>What could change the conclusions (none of these has been tested):</span>
+<span id="cb4-138"><a href="#cb4-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-139"><a href="#cb4-139" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> If <span class="pp">|</span> Then <span class="pp">|</span></span>
+<span id="cb4-140"><a href="#cb4-140" aria-hidden="true" tabindex="-1"></a><span class="pp">|:---|:---|</span></span>
+<span id="cb4-141"><a href="#cb4-141" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> The true tail were much lighter or heavier <span class="pp">|</span> The ordering and size of each model's error could differ <span class="pp">|</span></span>
+<span id="cb4-142"><a href="#cb4-142" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Losses clustered in time <span class="pp">|</span> Bad years would likely be worse than the Poisson model implies <span class="pp">|</span></span>
+<span id="cb4-143"><a href="#cb4-143" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Far more years of comparable data were available <span class="pp">|</span> GPD intervals would be expected to narrow <span class="pp">|</span></span>
+<span id="cb4-144"><a href="#cb4-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-145"><a href="#cb4-145" aria-hidden="true" tabindex="-1"></a>What real data would replace:</span>
+<span id="cb4-146"><a href="#cb4-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-147"><a href="#cb4-147" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Assumption <span class="pp">|</span> Replacement <span class="pp">|</span></span>
+<span id="cb4-148"><a href="#cb4-148" aria-hidden="true" tabindex="-1"></a><span class="pp">|:---|:---|</span></span>
+<span id="cb4-149"><a href="#cb4-149" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Generated loss register <span class="pp">|</span> The institution's internal loss database <span class="pp">|</span></span>
+<span id="cb4-150"><a href="#cb4-150" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Two-part severity mixture <span class="pp">|</span> Internal losses, supplemented by external consortium data for the tail <span class="pp">|</span></span>
+<span id="cb4-151"><a href="#cb4-151" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Poisson event counts <span class="pp">|</span> Observed annual counts, tested for clustering <span class="pp">|</span></span>
+<span id="cb4-152"><a href="#cb4-152" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Recovery rates <span class="pp">|</span> Recorded recoveries with their dates <span class="pp">|</span></span>
+<span id="cb4-153"><a href="#cb4-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-154"><a href="#cb4-154" aria-hidden="true" tabindex="-1"></a>**How to use the results.** Use them to see how method and sample size affect a tail figure. Do not use the euro amounts as a benchmark for any real institution. With real data there is no true value to score against.</span>
 <span id="cb4-155"><a href="#cb4-155" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-156"><a href="#cb4-156" aria-hidden="true" tabindex="-1"></a><span class="fu">## Session information {#session-info}</span></span>
+<span id="cb4-156"><a href="#cb4-156" aria-hidden="true" tabindex="-1"></a><span class="fu">## Licenses {#licenses}</span></span>
 <span id="cb4-157"><a href="#cb4-157" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-158"><a href="#cb4-158" aria-hidden="true" tabindex="-1"></a>The site was built with R and Quarto. The pages load <span class="in">`kableExtra`</span>, <span class="in">`knitr`</span>, <span class="in">`scales`</span>, <span class="in">`sessioninfo`</span> and <span class="in">`tidyverse`</span>, and also call <span class="in">`yaml`</span> and <span class="in">`testthat`</span>. The scripts additionally use <span class="in">`patchwork`</span>, <span class="in">`ragg`</span> and, in tests, <span class="in">`evd`</span>. Package versions are pinned in <span class="in">`renv.lock`</span>; run <span class="in">`renv::restore()`</span> to install them.</span>
+<span id="cb4-158"><a href="#cb4-158" aria-hidden="true" tabindex="-1"></a>The code on this site is released under the <span class="co">[</span><span class="ot">MIT License</span><span class="co">](license.qmd)</span>. The loss data are generated by the project's code and carry the same license. Third-party software keeps its own terms:</span>
 <span id="cb4-159"><a href="#cb4-159" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-160"><a href="#cb4-160" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon="false" collapse="true"}</span>
-<span id="cb4-161"><a href="#cb4-161" aria-hidden="true" tabindex="-1"></a><span class="fu">## Full R session information</span></span>
-<span id="cb4-162"><a href="#cb4-162" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-163"><a href="#cb4-163" aria-hidden="true" tabindex="-1"></a><span class="in">```{r session-information}</span></span>
-<span id="cb4-164"><a href="#cb4-164" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb4-165"><a href="#cb4-165" aria-hidden="true" tabindex="-1"></a>sessioninfo<span class="sc">::</span><span class="fu">session_info</span>()</span>
-<span id="cb4-166"><a href="#cb4-166" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb4-167"><a href="#cb4-167" aria-hidden="true" tabindex="-1"></a>:::</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb4-160"><a href="#cb4-160" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Software <span class="pp">|</span> Terms <span class="pp">|</span></span>
+<span id="cb4-161"><a href="#cb4-161" aria-hidden="true" tabindex="-1"></a><span class="pp">|:---|:---|</span></span>
+<span id="cb4-162"><a href="#cb4-162" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages <span class="in">`evd`</span> (GPL-3), <span class="in">`knitr`</span> (GPL), <span class="in">`sessioninfo`</span> (GPL-2) <span class="pp">|</span> <span class="co">[</span><span class="ot">evd</span><span class="co">](https://cran.r-project.org/package=evd)</span>, <span class="co">[</span><span class="ot">knitr</span><span class="co">](https://cran.r-project.org/package=knitr)</span>, <span class="co">[</span><span class="ot">sessioninfo</span><span class="co">](https://cran.r-project.org/package=sessioninfo)</span> <span class="pp">|</span></span>
+<span id="cb4-163"><a href="#cb4-163" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages <span class="in">`tidyverse`</span>, <span class="in">`scales`</span>, <span class="in">`patchwork`</span>, <span class="in">`ragg`</span>, <span class="in">`kableExtra`</span>, <span class="in">`testthat`</span>, <span class="in">`renv`</span> (MIT) <span class="pp">|</span> Package pages on <span class="co">[</span><span class="ot">CRAN</span><span class="co">](https://cran.r-project.org/)</span> <span class="pp">|</span></span>
+<span id="cb4-164"><a href="#cb4-164" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R package <span class="in">`yaml`</span> (BSD 3-Clause) <span class="pp">|</span> <span class="co">[</span><span class="ot">yaml</span><span class="co">](https://cran.r-project.org/package=yaml)</span> <span class="pp">|</span></span>
+<span id="cb4-165"><a href="#cb4-165" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Python <span class="in">`numpy`</span>, <span class="in">`scipy`</span>, <span class="in">`pandas`</span> (BSD 3-Clause) <span class="pp">|</span> <span class="co">[</span><span class="ot">numpy</span><span class="co">](https://github.com/numpy/numpy/blob/main/LICENSE.txt)</span>, <span class="co">[</span><span class="ot">scipy</span><span class="co">](https://github.com/scipy/scipy/blob/main/LICENSE.txt)</span>, <span class="co">[</span><span class="ot">pandas</span><span class="co">](https://github.com/pandas-dev/pandas/blob/main/LICENSE)</span> <span class="pp">|</span></span>
+<span id="cb4-166"><a href="#cb4-166" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Python <span class="in">`PyYAML`</span> (MIT) <span class="pp">|</span> <span class="co">[</span><span class="ot">PyYAML</span><span class="co">](https://github.com/yaml/pyyaml/blob/main/LICENSE)</span> <span class="pp">|</span></span>
+<span id="cb4-167"><a href="#cb4-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-168"><a href="#cb4-168" aria-hidden="true" tabindex="-1"></a><span class="fu">## Session information {#session-info}</span></span>
+<span id="cb4-169"><a href="#cb4-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-170"><a href="#cb4-170" aria-hidden="true" tabindex="-1"></a>The site was built with R and Quarto. The pages load <span class="in">`kableExtra`</span>, <span class="in">`knitr`</span>, <span class="in">`scales`</span>, <span class="in">`sessioninfo`</span> and <span class="in">`tidyverse`</span>, and also call <span class="in">`yaml`</span> and <span class="in">`testthat`</span>. The scripts additionally use <span class="in">`patchwork`</span>, <span class="in">`ragg`</span> and, in tests, <span class="in">`evd`</span>. Package versions are pinned in <span class="in">`renv.lock`</span>; run <span class="in">`renv::restore()`</span> to install them.</span>
+<span id="cb4-171"><a href="#cb4-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-172"><a href="#cb4-172" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon="false" collapse="true"}</span>
+<span id="cb4-173"><a href="#cb4-173" aria-hidden="true" tabindex="-1"></a><span class="fu">## Full R session information</span></span>
+<span id="cb4-174"><a href="#cb4-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-175"><a href="#cb4-175" aria-hidden="true" tabindex="-1"></a><span class="in">```{r session-information}</span></span>
+<span id="cb4-176"><a href="#cb4-176" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb4-177"><a href="#cb4-177" aria-hidden="true" tabindex="-1"></a>sessioninfo<span class="sc">::</span><span class="fu">session_info</span>()</span>
+<span id="cb4-178"><a href="#cb4-178" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-179"><a href="#cb4-179" aria-hidden="true" tabindex="-1"></a>:::</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">

@@ -20,7 +20,17 @@ stopifnot(
   "aggregate interval coverage changed" = agg("LN-trunc")$VaR_hi < agg("True (generator)")$VaR &
     agg("LN-full")$VaR_lo > agg("True (generator)")$VaR &
     agg("Spliced GPD")$VaR_lo < agg("True (generator)")$VaR &
-    agg("Spliced GPD")$VaR_hi > agg("True (generator)")$VaR
+    agg("Spliced GPD")$VaR_hi > agg("True (generator)")$VaR,
+  "GPD no longer most often within 25%" = simq("GPD", "VaR")$share_within_25 ==
+    max(filter(sim_summary, measure == "VaR", confidence_level == 0.999)$share_within_25),
+  "ES no longer harder than VaR" = simq("GPD", "ES")$share_within_25 < simq("GPD", "VaR")$share_within_25 &
+    simq("Historical simulation", "ES")$share_within_25 <
+      simq("Historical simulation", "VaR")$share_within_25,
+  "shortcut no longer below simulation" = all(
+    with(filter(aggregate_t, !is.na(single_loss_mean_corrected)), single_loss_mean_corrected < VaR)),
+  "no estimate is more than double the truth" =
+    any(filter(sim, model == "GPD", measure == "VaR", confidence_level == 0.999)$estimate >
+          2 * simq("GPD", "VaR")$truth)
 )
 ```
 
@@ -52,6 +62,10 @@ sim |>
   theme_brand()
 ```
 
+**How to read the plot.** Each box summarizes one method's errors over all the simulated registers. Zero, the dashed line, means an exact hit; right of it is too high, left too low. The box holds the middle half of results, its inner line is the typical (median) result, and dots are unusual cases. The left panel is VaR, the right ES.
+
+**What the plot tells you.** The log-normal boxes are narrow but sit away from zero: LN-full too high, LN-trunc too low. That is a built-in error, which more data of the same kind would not be expected to remove. The GPD and historical simulation sit nearer zero but spread widely, with some estimates more than double the truth. Any single register can mislead.
+
 ```{r}
 #| label: tbl-sampling
 #| tbl-cap: "Repeated-Sampling Results at the 99.9th Percentile (single loss)"
@@ -67,13 +81,11 @@ sim_summary |>
   house_table()
 ```
 
-Three patterns hold in this experiment:
+**How to read the table.** This puts numbers on the 99.9% errors pictured above. For each measure and method it gives the true value, the typical (median) estimate, the range holding the middle 90% of estimates, how often the estimate was too low, and how often it came within a quarter of the truth.
 
-1. **The GPD leans low and scatters widely.** Its median 99.9% VaR is `r vs(simq("GPD", "VaR")$median / simq("GPD", "VaR")$truth)` the truth, and it is below the truth in `r pct0(simq("GPD", "VaR")$share_below)` of registers. The middle 90% of estimates runs from `r eur_k(simq("GPD", "VaR")$q05)` to `r eur_k(simq("GPD", "VaR")$q95)`. ES is harder still: the median is `r vs(simq("GPD", "ES")$median / simq("GPD", "ES")$truth)` the truth.
-2. **The log-normal errors are systematic.** LN-full's median is `r vs(simq("LN-full", "VaR")$median / simq("LN-full", "VaR")$truth)` the truth. LN-trunc is below the truth in `r pct0(simq("LN-trunc", "VaR")$share_below)` of registers. Both errors come from assuming the wrong shape, so more data of the same kind would not be expected to remove them.
-3. **The GPD's intervals are reasonably honest.** The 95% profile-likelihood interval contained the true value in `r pct0(chk("VaR")$covered)` of registers for VaR and `r pct0(chk("ES")$covered)` for ES.
+**What the table tells you.** The GPD leans low: its typical VaR is `r vs(simq('GPD', 'VaR')$median / simq('GPD', 'VaR')$truth)` the truth and it falls short in `r pct0(simq('GPD', 'VaR')$share_below)` of registers. Even so, it lands within 25% more often (`r pct0(simq('GPD', 'VaR')$share_within_25)`) than the other methods. ES is harder to estimate than VaR for the GPD and historical simulation.
 
-The GPD came out above LN-full in only `r pct0(chk("VaR")$gpd_above_ln_full)` of registers and above LN-trunc in `r pct0(chk("VaR")$gpd_above_ln_trunc)`. "Extreme value methods give higher figures" is not a general rule.
+The GPD's own uncertainty ranges held up reasonably well: the 95% interval contained the true 99.9% value in `r pct0(chk("VaR")$covered)` of registers for VaR and `r pct0(chk("ES")$covered)` for ES. The GPD also came out above LN-full in only `r pct0(chk("VaR")$gpd_above_ln_full)` of registers and above LN-trunc in `r pct0(chk("VaR")$gpd_above_ln_trunc)`, so “extreme value methods give higher figures” is not a general rule.
 
 ## Annual Aggregate Loss {#sec-capital}
 
@@ -95,11 +107,9 @@ aggregate_t |>
   house_table()
 ```
 
-The spliced GPD gives `r eur_m(agg("Spliced GPD")$VaR)`, `r vs(agg("Spliced GPD")$VaR / agg("True (generator)")$VaR)` the true `r eur_m(agg("True (generator)")$VaR)`, and its interval contains the truth. The LN-full interval lies wholly above the true value and the LN-trunc interval wholly below it.
+**How to read the table.** Each row is one way of simulating a full year of losses. The columns give the average year's total, the total exceeded in only one year in a thousand with its 95% interval, the average of the years beyond that, and a quicker textbook approximation [@boecker2005] used as a cross-check. Intervals come from `r params$aggregate$bootstrap_reps` refits on resampled data.
 
-The last column is a cross-check: the single-loss approximation [@boecker2005] plus the expected size of the year's other losses. It is rougher than the simulation, and without the mean correction it would badly understate the total here, because routine losses make up much of a bad year.
-
-The intervals come from `r params$aggregate$bootstrap_reps` refits on resampled data. They reflect uncertainty in the fitted parameters and event rate, plus some simulation noise, but not the chance that the model or threshold is wrong. Real uncertainty is wider.
+**What the table tells you.** The GPD-based figure, `r eur_m(agg('Spliced GPD')$VaR)`, is `r vs(agg('Spliced GPD')$VaR / agg('True (generator)')$VaR)` the true `r eur_m(agg('True (generator)')$VaR)`, and its interval contains it. LN-full's interval lies wholly above the truth and LN-trunc's wholly below. The shortcut runs lower than the simulation. The intervals ignore doubts about the model and threshold, so real uncertainty is wider.
 
 ## Regulatory Context {#sec-regulation}
 

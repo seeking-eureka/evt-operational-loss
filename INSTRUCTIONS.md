@@ -30,7 +30,7 @@ A Medium rQuarto website (5 pages plus `license.qmd`). Growth needs the owner's 
 4. `capital.qmd` (Capital): repeated sampling, annual aggregate loss (the only figures called capital), regulatory context
 5. `reproducibility.qmd`: the `rquarto-reproducibility` template, including model limitations and session information
 
-Each page sources `R/00_setup.R` and holds its own `stopifnot()` checks for the claims it makes. No `freeze`. Reader notes under tables and plots are pending the owner's direction.
+Each page sources `R/00_setup.R` and holds its own `stopifnot()` checks for the claims it makes. No `freeze`. Every generated table and plot has "How to read" and "What it tells you" notes (about 75 words each; the four-panel diagnostic "How to read" may run to 120). A note replaces body text that only explained that output; do not repeat it in both places. Typed summary tables have no notes.
 
 ---
 
@@ -95,7 +95,7 @@ Number formatting: monetary values in €X,XXX format. Percentages one decimal p
 [x] README.md, renv.lock, requirements.txt, Makefile
 [ ] Owner review and push
 [x] Multi-page website: sidebar, footer, license.qmd, reproducibility page
-[ ] Reader notes under every table and plot (at the owner's direction)
+[x] Reader notes under every generated table and plot
 ```
 
 ---
@@ -119,6 +119,7 @@ Number formatting: monetary values in €X,XXX format. Percentages one decimal p
 - Entries above this date describe the earlier version; their figures are superseded.
 
 - `[2026-12-12]` — Converted to a five-page website (owner approved the page plan). `freeze` left off because pages read from data files.
+- `[2026-12-12]` — Reader notes added. Owner approved: fold duplicate commentary into the notes, a one-sentence "How to read" for the ES table, a longer one for the four-panel figure, notes only on generated Reproducibility tables.
 
 ## 12. Change Log
 

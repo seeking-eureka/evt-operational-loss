@@ -245,7 +245,8 @@ Table&nbsp;1: Fitted GPD Parameters
 </figure>
 </div>
 </div>
-<p>The fitted shape is ξ = 0.28, with an approximate 95% confidence interval of -0.01 to 0.56. The interval includes zero, so 83 exceedances cannot establish on their own that the tail follows a power law. The generator’s heavy component has ξ = 0.35, inside the interval.</p>
+<p><strong>How to read the table.</strong> The tail model has two settings, estimated from the 83 losses above the threshold. Shape (ξ) controls how quickly very large losses become rare: above zero means they fade slowly. Scale (σ) sets the typical size of the amount above the threshold. The standard error shows how precisely each is known.</p>
+<p><strong>What the table tells you.</strong> The shape is estimated at 0.28, but its 95% range runs from -0.01 to 0.56. Because that range includes zero, these losses alone cannot establish that the tail is heavy. The value used to generate the large losses, 0.35, lies inside the range. With real data there would be no such answer to check.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -290,6 +291,8 @@ Table&nbsp;2: Goodness-of-Fit Tests for the GPD (parametric bootstrap)
 </figure>
 </div>
 </div>
+<p><strong>How to read the table.</strong> These are two standard checks of whether the fitted model matches the losses above the threshold. The statistic measures the mismatch, with larger values meaning a worse match. The p-value is the chance of a mismatch at least this large if the model were right, judged by refitting it to many simulated samples.</p>
+<p><strong>What the table tells you.</strong> Neither check rejects the model: the p-values are 0.59 and 0.67, far above the usual 0.05 cut-off. This means the data are compatible with the model, not that it is correct. With only 83 losses above the threshold, these checks could easily miss a moderate flaw.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -308,7 +311,8 @@ Figure&nbsp;1: GPD Diagnostics with 95% Envelopes
 </div>
 </div>
 </div>
-<p>Neither test rejects the GPD (Anderson–Darling p = 0.59, Cramér–von Mises p = 0.67). That means the data are compatible with a GPD above the threshold. It does not show that the GPD is correct, and with 83 exceedances these tests have limited power. The shaded bands are pointwise 95% envelopes; the widening band on the quantile plot shows how little the data constrain the largest losses. The return level chart reads in years: the level a single loss is expected to exceed once in that many years.</p>
+<p><strong>How to read the plot.</strong> There are four views. The top two compare the model with the data: probabilities on the left, loss amounts above the threshold on the right. Points on the dashed line mean perfect agreement, and shading shows where 95% of points should fall one at a time if the model were right. Bottom left shows the single loss expected to be exceeded once in a given number of years, with its uncertainty. Bottom right compares the spread of actual excess losses (bars) with the model’s curve.</p>
+<p><strong>What the plot tells you.</strong> In the top two views, every point lies inside the shaded bands. The model matches the data about as well as chance allows. The shading widens sharply for the largest losses, and the once-in-many-years figures become very uncertain: at 100 years the range runs from €416k to €4.49m.</p>
 </section>
 <section id="sec-severity" class="level2">
 <h2 class="anchored" data-anchor-id="sec-severity">Single-Loss Severity Estimates</h2>
@@ -377,7 +381,8 @@ Table&nbsp;3: Share of Losses Above the Threshold: Observed, Modeled and True
 </figure>
 </div>
 </div>
-<p>All the log-normal fits expect fewer large losses than the 16.6% observed: 10.4% for LN-full, 4.2% for LN-trunc and 2.3% for LN-naive.</p>
+<p><strong>How to read the table.</strong> Each row shows the share of losses larger than the threshold, and what that share means as a count out of 500 losses. “Observed” is what the register contains. The LN rows and “True” come from each model or from the data generator. The GPD is absent because it takes the observed share as given.</p>
+<p><strong>What the table tells you.</strong> All three log-normal fits expect fewer large losses than the 16.6% observed: 10.4% for LN-full, 4.2% for LN-trunc and 2.3% for LN-naive. A model that misses how often large losses occur deserves caution about how large they get. The true share is close to the observed one.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -443,6 +448,8 @@ Table&nbsp;4: Single-Loss VaR with 95% Confidence Intervals
 </figure>
 </div>
 </div>
+<p><strong>How to read the table.</strong> Each row is one method, and each column a confidence level. A figure is the single loss exceeded with only a 1%, 0.1% or 0.05% chance. The bracketed range is a 95% confidence interval: the values reasonably consistent with the data under that method. “True” comes from the data generator.</p>
+<p><strong>What the table tells you.</strong> At 99.9%, the GPD is 7% below the true value, LN-full is 89% above it and LN-trunc is 22% below it. So a log-normal can land on either side, depending on how it is fitted. The GPD stays below the truth at all three levels.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -508,6 +515,8 @@ Table&nbsp;5: Single-Loss Expected Shortfall with 95% Confidence Intervals
 </figure>
 </div>
 </div>
+<p><strong>How to read the table.</strong> The layout matches the VaR table, but each figure is now the average size of a loss beyond the VaR point (Expected Shortfall).</p>
+<p><strong>What the table tells you.</strong> The GPD is 5% below, 12% below and 15% below the truth at the three levels, and its ranges are much wider than for VaR. Historical simulation gives the same €377k at 99.9% and 99.95%. That is the largest loss on record: beyond it, the method has nothing left to average.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -539,10 +548,8 @@ Figure&nbsp;2: Single-Loss VaR by Model: Estimate, 95% Interval and True Value (
 </div>
 </div>
 </div>
-<p>On this register the GPD point estimates are 1% below, 7% below and 9% below the true VaR at 99%, 99.9% and 99.95%. For ES the corresponding figures are 5% below, 12% below and 15% below.</p>
-<p>The ordering against the log-normal depends on how the log-normal is fitted. At 99.9%, LN-full is 89% above the truth and LN-trunc is 22% below it.</p>
-<p>The uncertainty is large. The GPD’s 95% interval at 99.95% spans €329k to €1,674k, a factor of about 5, and it reaches much further above the estimate than below it. The log-normal intervals are narrower, but they measure only sampling noise within an assumed shape. A narrow interval around a wrong assumption is not precision.</p>
-<p>Historical simulation cannot go beyond the largest loss on record. With 500 observations, any level above 99.8% leaves at most one of them, so its ES at 99.9% and 99.95% is the sample maximum, €377k.</p>
+<p><strong>How to read the plot.</strong> This pictures the VaR table. Each dot is a method’s estimate, the horizontal bar its 95% range, and the dashed line the true value. A bar that crosses the line is consistent with the truth. The horizontal axis is on a log scale.</p>
+<p><strong>What the plot tells you.</strong> The GPD bar crosses the true value at all three levels, but stretches far to the right: at 99.95% its top is about 5 times its bottom. LN-full’s narrower bars miss the truth entirely. A narrow range is not the same as accuracy: it reflects only chance variation, assuming the model’s shape is right.</p>
 
 
 <!-- -->
@@ -1031,150 +1038,194 @@ Figure&nbsp;2: Single-Loss VaR by Model: Estimate, 95% Interval and True Value (
 <span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"LN-trunc no longer below GPD"</span> <span class="ot">=</span> ln_models_999<span class="sc">$</span><span class="st">`</span><span class="at">LN-trunc</span><span class="st">`</span><span class="sc">$</span>VaR <span class="sc">&lt;</span> gpd999<span class="sc">$</span>VaR,</span>
 <span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">"xi interval no longer includes zero"</span> <span class="ot">=</span> xi_ci[<span class="dv">1</span>] <span class="sc">&lt;</span> <span class="dv">0</span></span>
 <span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>This page fits the Generalized Pareto Distribution (GPD) to losses above the <span class="co">[</span><span class="ot">threshold chosen on the Data page</span><span class="co">](data.qmd#sec-threshold)</span>, tests the fit, and compares its estimates of a single large loss with log-normal fits and historical simulation.</span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="fu">## GPD Fitting and Tail Diagnostics {#sec-gpd-fit}</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>gpd9995 <span class="ot">&lt;-</span> <span class="fu">cap</span>(<span class="st">"GPD"</span>, <span class="fl">0.9995</span>)</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>return_levels <span class="ot">&lt;-</span> <span class="fu">read_data</span>(<span class="st">"return_level_data.csv"</span>)</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>long_run <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(return_levels, return_period_years, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>qq_pp <span class="ot">&lt;-</span> <span class="fu">read_data</span>(<span class="st">"qq_pp_data.csv"</span>)</span>
 <span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-gpd-params</span></span>
-<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Fitted GPD Parameters"</span></span>
-<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
-<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>  <span class="at">Parameter =</span> <span class="fu">c</span>(<span class="st">"Shape (ξ)"</span>, <span class="st">"Scale (σ)"</span>),</span>
-<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>  <span class="at">Estimate =</span> <span class="fu">c</span>(<span class="fu">num2</span>(xi_hat), <span class="fu">eur</span>(<span class="fu">par_value</span>(<span class="st">"scale_sigma"</span>))),</span>
-<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Std. error</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">num2</span>(xi_se), <span class="fu">eur</span>(<span class="fu">par_se</span>(<span class="st">"scale_sigma"</span>)))</span>
-<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
-<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>The fitted shape is ξ = <span class="in">`r num2(xi_hat)`</span>, with an approximate 95% confidence interval of <span class="in">`r num2(xi_ci[1])`</span> to <span class="in">`r num2(xi_ci[2])`</span>. The interval includes zero, so <span class="in">`r n_u`</span> exceedances cannot establish on their own that the tail follows a power law. The generator's heavy component has ξ = <span class="in">`r num2(true_xi)`</span>, inside the interval.</span>
-<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-gof</span></span>
-<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Goodness-of-Fit Tests for the GPD (parametric bootstrap)"</span></span>
-<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>gof <span class="sc">|&gt;</span></span>
-<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">Test =</span> test, <span class="at">Statistic =</span> <span class="fu">number</span>(statistic, <span class="at">accuracy =</span> <span class="fl">0.001</span>),</span>
-<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">p-value</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">num2</span>(p_value), <span class="st">`</span><span class="at">Bootstrap samples</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">comma</span>(reps)) <span class="sc">|&gt;</span></span>
-<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
-<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-gpd-diagnostics</span></span>
-<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "GPD Diagnostics with 95% Envelopes"</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Points of the two upper diagnostic plots that fall outside their 95% bands</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>outside_q <span class="ot">&lt;-</span> <span class="fu">with</span>(qq_pp, <span class="fu">sum</span>(empirical_exceedance_eur <span class="sc">&lt;</span> quantile_lo <span class="sc">|</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>                               empirical_exceedance_eur <span class="sc">&gt;</span> quantile_hi))</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>outside_p <span class="ot">&lt;-</span> <span class="fu">with</span>(qq_pp, <span class="fu">sum</span>(</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>  empirical_prob <span class="sc">&lt;</span> <span class="fu">approx</span>(empirical_prob, prob_lo, model_prob, <span class="at">rule =</span> <span class="dv">2</span>)<span class="sc">$</span>y <span class="sc">|</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    empirical_prob <span class="sc">&gt;</span> <span class="fu">approx</span>(empirical_prob, prob_hi, model_prob, <span class="at">rule =</span> <span class="dv">2</span>)<span class="sc">$</span>y))</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>inside_text <span class="ot">&lt;-</span> <span class="cf">if</span> (outside_q <span class="sc">+</span> outside_p <span class="sc">==</span> <span class="dv">0</span>) {</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>  <span class="st">"In the top two views, every point lies inside the shaded bands."</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste0</span>(<span class="st">"In the top two views, "</span>, outside_p, <span class="st">" probability points and "</span>, outside_q,</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>         <span class="st">" loss points fall outside the shaded bands."</span>)</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>covers <span class="ot">&lt;-</span> <span class="cf">function</span>(m) {</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>  truth <span class="ot">&lt;-</span> <span class="fu">filter</span>(capital, model <span class="sc">==</span> <span class="st">"True (generator)"</span>) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(confidence_level)</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>  est <span class="ot">&lt;-</span> <span class="fu">filter</span>(capital, model <span class="sc">==</span> m) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(confidence_level)</span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(est<span class="sc">$</span>VaR_lo <span class="sc">&lt;=</span> truth<span class="sc">$</span>VaR <span class="sc">&amp;</span> truth<span class="sc">$</span>VaR <span class="sc">&lt;=</span> est<span class="sc">$</span>VaR_hi)</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a><span class="co"># The notes below state these directions; the render stops if one reverses.</span></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>  outside_q <span class="sc">+</span> outside_p <span class="sc">&lt;=</span> <span class="fl">0.05</span> <span class="sc">*</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">nrow</span>(qq_pp),</span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">covers</span>(<span class="st">"GPD"</span>) <span class="sc">==</span> <span class="dv">3</span>, <span class="fu">covers</span>(<span class="st">"LN-full"</span>) <span class="sc">==</span> <span class="dv">0</span>,</span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">all</span>(<span class="fu">filter</span>(capital, model <span class="sc">==</span> <span class="st">"GPD"</span>)<span class="sc">$</span>VaR_err <span class="sc">&lt;</span> <span class="dv">0</span>),</span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">all</span>(<span class="fu">filter</span>(capital, model <span class="sc">==</span> <span class="st">"GPD"</span>)<span class="sc">$</span>ES_err <span class="sc">&lt;</span> <span class="dv">0</span>),</span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cap</span>(<span class="st">"GPD"</span>, <span class="fl">0.999</span>)<span class="sc">$</span>ES_hi <span class="sc">-</span> <span class="fu">cap</span>(<span class="st">"GPD"</span>, <span class="fl">0.999</span>)<span class="sc">$</span>ES_lo <span class="sc">&gt;</span> <span class="fu">cap</span>(<span class="st">"GPD"</span>, <span class="fl">0.999</span>)<span class="sc">$</span>VaR_hi <span class="sc">-</span> <span class="fu">cap</span>(<span class="st">"GPD"</span>, <span class="fl">0.999</span>)<span class="sc">$</span>VaR_lo,</span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cap</span>(<span class="st">"Historical simulation"</span>, <span class="fl">0.999</span>)<span class="sc">$</span>ES <span class="sc">==</span> <span class="fu">par_value</span>(<span class="st">"sample_max_eur"</span>),</span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cap</span>(<span class="st">"Historical simulation"</span>, <span class="fl">0.9995</span>)<span class="sc">$</span>ES <span class="sc">==</span> <span class="fu">par_value</span>(<span class="st">"sample_max_eur"</span>),</span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abs</span>(<span class="fu">exr</span>(<span class="st">"True (generator)"</span>) <span class="sc">-</span> <span class="fu">exr</span>(<span class="st">"Observed"</span>)) <span class="sc">&lt;</span> <span class="fl">0.03</span></span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a>This page fits the Generalized Pareto Distribution (GPD) to losses above the <span class="co">[</span><span class="ot">threshold chosen on the Data page</span><span class="co">](data.qmd#sec-threshold)</span>, tests the fit, and compares its estimates of a single large loss with log-normal fits and historical simulation.</span>
 <span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"output/evt_diagnostic_panel.png"</span>)</span>
-<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(gof<span class="sc">$</span>p_value <span class="sc">&gt;</span> <span class="fl">0.05</span>))</span>
-<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a>Neither test rejects the GPD (Anderson–Darling p = <span class="in">`r num2(gof$p_value[1])`</span>, Cramér–von Mises p = <span class="in">`r num2(gof$p_value[2])`</span>). That means the data are compatible with a GPD above the threshold. It does not show that the GPD is correct, and with <span class="in">`r n_u`</span> exceedances these tests have limited power. The shaded bands are pointwise 95% envelopes; the widening band on the quantile plot shows how little the data constrain the largest losses. The return level chart reads in years: the level a single loss is expected to exceed once in that many years.</span>
-<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a><span class="fu">## Single-Loss Severity Estimates {#sec-severity}</span></span>
-<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a>These figures describe the size of **one loss event**. A 99.9% single-loss VaR is exceeded by one loss in a thousand, which at <span class="in">`r comma(rate)`</span> events a year is about once in <span class="in">`r number(1000 / rate, accuracy = 1)`</span> years. The annual view is in <span class="co">[</span><span class="ot">Annual Aggregate Loss</span><span class="co">](capital.qmd#sec-capital)</span>. Expected Shortfall (ES) is the average loss beyond the VaR.</span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a><span class="fu">## GPD Fitting and Tail Diagnostics {#sec-gpd-fit}</span></span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-gpd-params</span></span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Fitted GPD Parameters"</span></span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a>  <span class="at">Parameter =</span> <span class="fu">c</span>(<span class="st">"Shape (ξ)"</span>, <span class="st">"Scale (σ)"</span>),</span>
+<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a>  <span class="at">Estimate =</span> <span class="fu">c</span>(<span class="fu">num2</span>(xi_hat), <span class="fu">eur</span>(<span class="fu">par_value</span>(<span class="st">"scale_sigma"</span>))),</span>
+<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Std. error</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">num2</span>(xi_se), <span class="fu">eur</span>(<span class="fu">par_se</span>(<span class="st">"scale_sigma"</span>)))</span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
+<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb8-76"><a href="#cb8-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-77"><a href="#cb8-77" aria-hidden="true" tabindex="-1"></a>Three log-normal fits and the GPD are compared, alongside historical simulation:</span>
+<span id="cb8-77"><a href="#cb8-77" aria-hidden="true" tabindex="-1"></a>**How to read the table.** The tail model has two settings, estimated from the <span class="in">`r n_u`</span> losses above the threshold. Shape (ξ) controls how quickly very large losses become rare: above zero means they fade slowly. Scale (σ) sets the typical size of the amount above the threshold. The standard error shows how precisely each is known.</span>
 <span id="cb8-78"><a href="#cb8-78" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-79"><a href="#cb8-79" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**LN-full:** fitted to all losses. This is the ordinary practitioner baseline.</span>
-<span id="cb8-80"><a href="#cb8-80" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**LN-trunc:** fitted to losses up to <span class="in">`r eur(u)`</span>, with a likelihood that accounts for the cut-off.</span>
-<span id="cb8-81"><a href="#cb8-81" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**LN-naive:** fitted to the same losses while ignoring the cut-off. This is the wrong way to do it and was the benchmark in the first version; it is shown so the change can be seen.</span>
-<span id="cb8-82"><a href="#cb8-82" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**GPD:** the POT estimate from <span class="co">[</span><span class="ot">GPD Fitting and Tail Diagnostics</span><span class="co">](#sec-gpd-fit)</span> above.</span>
-<span id="cb8-83"><a href="#cb8-83" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-84"><a href="#cb8-84" aria-hidden="true" tabindex="-1"></a>A first check is whether each model reproduces how often losses exceed the threshold.</span>
-<span id="cb8-85"><a href="#cb8-85" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-88"><a href="#cb8-88" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-89"><a href="#cb8-89" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-exceedance</span></span>
-<span id="cb8-90"><a href="#cb8-90" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Share of Losses Above the Threshold: Observed, Modeled and True"</span></span>
-<span id="cb8-91"><a href="#cb8-91" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-92"><a href="#cb8-92" aria-hidden="true" tabindex="-1"></a>exceedance <span class="sc">|&gt;</span></span>
-<span id="cb8-93"><a href="#cb8-93" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">Model =</span> model, <span class="st">`</span><span class="at">P(loss &gt; threshold)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">pct</span>(p_exceed_u),</span>
-<span id="cb8-94"><a href="#cb8-94" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Expected exceedances in the register</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">number</span>(p_exceed_u <span class="sc">*</span> n_tot, <span class="at">accuracy =</span> <span class="dv">1</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb8-95"><a href="#cb8-95" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
-<span id="cb8-96"><a href="#cb8-96" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-97"><a href="#cb8-97" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-100"><a href="#cb8-100" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-101"><a href="#cb8-101" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb8-102"><a href="#cb8-102" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">exr</span>(<span class="st">"LN-full"</span>) <span class="sc">&lt;</span> <span class="fu">exr</span>(<span class="st">"Observed"</span>), <span class="fu">exr</span>(<span class="st">"LN-trunc"</span>) <span class="sc">&lt;</span> <span class="fu">exr</span>(<span class="st">"LN-full"</span>))</span>
-<span id="cb8-103"><a href="#cb8-103" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-104"><a href="#cb8-104" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-105"><a href="#cb8-105" aria-hidden="true" tabindex="-1"></a>All the log-normal fits expect fewer large losses than the <span class="in">`r pct(exr("Observed"))`</span> observed: <span class="in">`r pct(exr("LN-full"))`</span> for LN-full, <span class="in">`r pct(exr("LN-trunc"))`</span> for LN-trunc and <span class="in">`r pct(exr("LN-naive"))`</span> for LN-naive.</span>
-<span id="cb8-106"><a href="#cb8-106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-109"><a href="#cb8-109" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-110"><a href="#cb8-110" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: severity-table-helper</span></span>
-<span id="cb8-111"><a href="#cb8-111" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb8-112"><a href="#cb8-112" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-113"><a href="#cb8-113" aria-hidden="true" tabindex="-1"></a>model_order <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"True (generator)"</span>, <span class="st">"GPD"</span>, <span class="st">"LN-full"</span>, <span class="st">"LN-trunc"</span>, <span class="st">"LN-naive"</span>, <span class="st">"Historical simulation"</span>)</span>
-<span id="cb8-114"><a href="#cb8-114" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-115"><a href="#cb8-115" aria-hidden="true" tabindex="-1"></a>wide_table <span class="ot">&lt;-</span> <span class="cf">function</span>(value, lo, hi) {</span>
-<span id="cb8-116"><a href="#cb8-116" aria-hidden="true" tabindex="-1"></a>  capital <span class="sc">|&gt;</span></span>
-<span id="cb8-117"><a href="#cb8-117" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
-<span id="cb8-118"><a href="#cb8-118" aria-hidden="true" tabindex="-1"></a>      <span class="at">cell =</span> <span class="fu">if_else</span>(<span class="fu">is.na</span>({{ lo }}), <span class="fu">eur_k</span>({{ value }}),</span>
-<span id="cb8-119"><a href="#cb8-119" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">paste0</span>(<span class="fu">eur_k</span>({{ value }}), <span class="st">" ("</span>, <span class="fu">eur_k</span>({{ lo }}), <span class="st">"–"</span>, <span class="fu">eur_k</span>({{ hi }}), <span class="st">")"</span>)),</span>
-<span id="cb8-120"><a href="#cb8-120" aria-hidden="true" tabindex="-1"></a>      <span class="at">level =</span> <span class="fu">level_label</span>(confidence_level),</span>
-<span id="cb8-121"><a href="#cb8-121" aria-hidden="true" tabindex="-1"></a>      <span class="at">model =</span> <span class="fu">factor</span>(model, model_order)</span>
-<span id="cb8-122"><a href="#cb8-122" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
-<span id="cb8-123"><a href="#cb8-123" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(model, level, cell) <span class="sc">|&gt;</span></span>
-<span id="cb8-124"><a href="#cb8-124" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> level, <span class="at">values_from =</span> cell) <span class="sc">|&gt;</span></span>
-<span id="cb8-125"><a href="#cb8-125" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(model) <span class="sc">|&gt;</span></span>
-<span id="cb8-126"><a href="#cb8-126" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(<span class="at">Model =</span> model) <span class="sc">|&gt;</span></span>
-<span id="cb8-127"><a href="#cb8-127" aria-hidden="true" tabindex="-1"></a>    <span class="fu">house_table</span>()</span>
-<span id="cb8-128"><a href="#cb8-128" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb8-129"><a href="#cb8-129" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-130"><a href="#cb8-130" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-133"><a href="#cb8-133" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-134"><a href="#cb8-134" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-var</span></span>
-<span id="cb8-135"><a href="#cb8-135" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Single-Loss VaR with 95% Confidence Intervals"</span></span>
-<span id="cb8-136"><a href="#cb8-136" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-137"><a href="#cb8-137" aria-hidden="true" tabindex="-1"></a><span class="fu">wide_table</span>(VaR, VaR_lo, VaR_hi)</span>
-<span id="cb8-138"><a href="#cb8-138" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-139"><a href="#cb8-139" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-142"><a href="#cb8-142" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-143"><a href="#cb8-143" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-es</span></span>
-<span id="cb8-144"><a href="#cb8-144" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Single-Loss Expected Shortfall with 95% Confidence Intervals"</span></span>
+<span id="cb8-79"><a href="#cb8-79" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** The shape is estimated at <span class="in">`r num2(xi_hat)`</span>, but its 95% range runs from <span class="in">`r num2(xi_ci[1])`</span> to <span class="in">`r num2(xi_ci[2])`</span>. Because that range includes zero, these losses alone cannot establish that the tail is heavy. The value used to generate the large losses, <span class="in">`r num2(true_xi)`</span>, lies inside the range. With real data there would be no such answer to check.</span>
+<span id="cb8-80"><a href="#cb8-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-83"><a href="#cb8-83" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-84"><a href="#cb8-84" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-gof</span></span>
+<span id="cb8-85"><a href="#cb8-85" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Goodness-of-Fit Tests for the GPD (parametric bootstrap)"</span></span>
+<span id="cb8-86"><a href="#cb8-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-87"><a href="#cb8-87" aria-hidden="true" tabindex="-1"></a>gof <span class="sc">|&gt;</span></span>
+<span id="cb8-88"><a href="#cb8-88" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">Test =</span> test, <span class="at">Statistic =</span> <span class="fu">number</span>(statistic, <span class="at">accuracy =</span> <span class="fl">0.001</span>),</span>
+<span id="cb8-89"><a href="#cb8-89" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">p-value</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">num2</span>(p_value), <span class="st">`</span><span class="at">Bootstrap samples</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">comma</span>(reps)) <span class="sc">|&gt;</span></span>
+<span id="cb8-90"><a href="#cb8-90" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
+<span id="cb8-91"><a href="#cb8-91" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-92"><a href="#cb8-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-93"><a href="#cb8-93" aria-hidden="true" tabindex="-1"></a>**How to read the table.** These are two standard checks of whether the fitted model matches the losses above the threshold. The statistic measures the mismatch, with larger values meaning a worse match. The p-value is the chance of a mismatch at least this large if the model were right, judged by refitting it to many simulated samples.</span>
+<span id="cb8-94"><a href="#cb8-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-95"><a href="#cb8-95" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** Neither check rejects the model: the p-values are <span class="in">`r num2(gof$p_value[1])`</span> and <span class="in">`r num2(gof$p_value[2])`</span>, far above the usual 0.05 cut-off. This means the data are compatible with the model, not that it is correct. With only <span class="in">`r n_u`</span> losses above the threshold, these checks could easily miss a moderate flaw.</span>
+<span id="cb8-96"><a href="#cb8-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-99"><a href="#cb8-99" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-100"><a href="#cb8-100" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-gpd-diagnostics</span></span>
+<span id="cb8-101"><a href="#cb8-101" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "GPD Diagnostics with 95% Envelopes"</span></span>
+<span id="cb8-102"><a href="#cb8-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-103"><a href="#cb8-103" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"output/evt_diagnostic_panel.png"</span>)</span>
+<span id="cb8-104"><a href="#cb8-104" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-105"><a href="#cb8-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-106"><a href="#cb8-106" aria-hidden="true" tabindex="-1"></a>**How to read the plot.** There are four views. The top two compare the model with the data: probabilities on the left, loss amounts above the threshold on the right. Points on the dashed line mean perfect agreement, and shading shows where 95% of points should fall one at a time if the model were right. Bottom left shows the single loss expected to be exceeded once in a given number of years, with its uncertainty. Bottom right compares the spread of actual excess losses (bars) with the model's curve.</span>
+<span id="cb8-107"><a href="#cb8-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-108"><a href="#cb8-108" aria-hidden="true" tabindex="-1"></a>**What the plot tells you.** <span class="in">`r inside_text`</span> The model matches the data about as well as chance allows. The shading widens sharply for the largest losses, and the once-in-many-years figures become very uncertain: at <span class="in">`r max(return_levels$return_period_years)`</span> years the range runs from <span class="in">`r eur_k(long_run$lo)`</span> to <span class="in">`r eur_m(long_run$hi)`</span>.</span>
+<span id="cb8-109"><a href="#cb8-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-112"><a href="#cb8-112" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-113"><a href="#cb8-113" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb8-114"><a href="#cb8-114" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(gof<span class="sc">$</span>p_value <span class="sc">&gt;</span> <span class="fl">0.05</span>))</span>
+<span id="cb8-115"><a href="#cb8-115" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-116"><a href="#cb8-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-117"><a href="#cb8-117" aria-hidden="true" tabindex="-1"></a><span class="fu">## Single-Loss Severity Estimates {#sec-severity}</span></span>
+<span id="cb8-118"><a href="#cb8-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-119"><a href="#cb8-119" aria-hidden="true" tabindex="-1"></a>These figures describe the size of **one loss event**. A 99.9% single-loss VaR is exceeded by one loss in a thousand, which at <span class="in">`r comma(rate)`</span> events a year is about once in <span class="in">`r number(1000 / rate, accuracy = 1)`</span> years. The annual view is in <span class="co">[</span><span class="ot">Annual Aggregate Loss</span><span class="co">](capital.qmd#sec-capital)</span>. Expected Shortfall (ES) is the average loss beyond the VaR.</span>
+<span id="cb8-120"><a href="#cb8-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-121"><a href="#cb8-121" aria-hidden="true" tabindex="-1"></a>Three log-normal fits and the GPD are compared, alongside historical simulation:</span>
+<span id="cb8-122"><a href="#cb8-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-123"><a href="#cb8-123" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**LN-full:** fitted to all losses. This is the ordinary practitioner baseline.</span>
+<span id="cb8-124"><a href="#cb8-124" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**LN-trunc:** fitted to losses up to <span class="in">`r eur(u)`</span>, with a likelihood that accounts for the cut-off.</span>
+<span id="cb8-125"><a href="#cb8-125" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**LN-naive:** fitted to the same losses while ignoring the cut-off. This is the wrong way to do it and was the benchmark in the first version; it is shown so the change can be seen.</span>
+<span id="cb8-126"><a href="#cb8-126" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**GPD:** the POT estimate from <span class="co">[</span><span class="ot">GPD Fitting and Tail Diagnostics</span><span class="co">](#sec-gpd-fit)</span> above.</span>
+<span id="cb8-127"><a href="#cb8-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-128"><a href="#cb8-128" aria-hidden="true" tabindex="-1"></a>A first check is whether each model reproduces how often losses exceed the threshold.</span>
+<span id="cb8-129"><a href="#cb8-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-132"><a href="#cb8-132" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-133"><a href="#cb8-133" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-exceedance</span></span>
+<span id="cb8-134"><a href="#cb8-134" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Share of Losses Above the Threshold: Observed, Modeled and True"</span></span>
+<span id="cb8-135"><a href="#cb8-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-136"><a href="#cb8-136" aria-hidden="true" tabindex="-1"></a>exceedance <span class="sc">|&gt;</span></span>
+<span id="cb8-137"><a href="#cb8-137" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">Model =</span> model, <span class="st">`</span><span class="at">P(loss &gt; threshold)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">pct</span>(p_exceed_u),</span>
+<span id="cb8-138"><a href="#cb8-138" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Expected exceedances in the register</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">number</span>(p_exceed_u <span class="sc">*</span> n_tot, <span class="at">accuracy =</span> <span class="dv">1</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb8-139"><a href="#cb8-139" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
+<span id="cb8-140"><a href="#cb8-140" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-141"><a href="#cb8-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-142"><a href="#cb8-142" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row shows the share of losses larger than the threshold, and what that share means as a count out of <span class="in">`r n_tot`</span> losses. “Observed” is what the register contains. The LN rows and “True” come from each model or from the data generator. The GPD is absent because it takes the observed share as given.</span>
+<span id="cb8-143"><a href="#cb8-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-144"><a href="#cb8-144" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** All three log-normal fits expect fewer large losses than the <span class="in">`r pct(exr('Observed'))`</span> observed: <span class="in">`r pct(exr('LN-full'))`</span> for LN-full, <span class="in">`r pct(exr('LN-trunc'))`</span> for LN-trunc and <span class="in">`r pct(exr('LN-naive'))`</span> for LN-naive. A model that misses how often large losses occur deserves caution about how large they get. The true share is close to the observed one.</span>
 <span id="cb8-145"><a href="#cb8-145" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-146"><a href="#cb8-146" aria-hidden="true" tabindex="-1"></a><span class="fu">wide_table</span>(ES, ES_lo, ES_hi)</span>
-<span id="cb8-147"><a href="#cb8-147" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-148"><a href="#cb8-148" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-151"><a href="#cb8-151" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-152"><a href="#cb8-152" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-severity-intervals</span></span>
-<span id="cb8-153"><a href="#cb8-153" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Single-Loss VaR by Model: Estimate, 95% Interval and True Value (dashed)"</span></span>
-<span id="cb8-154"><a href="#cb8-154" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5</span></span>
-<span id="cb8-155"><a href="#cb8-155" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-156"><a href="#cb8-156" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> capital <span class="sc">|&gt;</span></span>
-<span id="cb8-157"><a href="#cb8-157" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">level =</span> <span class="fu">factor</span>(<span class="fu">paste</span>(<span class="st">"VaR"</span>, <span class="fu">level_label</span>(confidence_level)),</span>
-<span id="cb8-158"><a href="#cb8-158" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">paste</span>(<span class="st">"VaR"</span>, <span class="fu">level_label</span>(params<span class="sc">$</span>analysis<span class="sc">$</span>confidence_levels))))</span>
-<span id="cb8-159"><a href="#cb8-159" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-160"><a href="#cb8-160" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">filter</span>(plot_data, model <span class="sc">!=</span> <span class="st">"True (generator)"</span>),</span>
-<span id="cb8-161"><a href="#cb8-161" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(VaR, <span class="fu">factor</span>(model, <span class="fu">rev</span>(model_order[<span class="sc">-</span><span class="dv">1</span>])))) <span class="sc">+</span></span>
-<span id="cb8-162"><a href="#cb8-162" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">data =</span> <span class="fu">filter</span>(plot_data, model <span class="sc">==</span> <span class="st">"True (generator)"</span>), <span class="fu">aes</span>(<span class="at">xintercept =</span> VaR),</span>
-<span id="cb8-163"><a href="#cb8-163" aria-hidden="true" tabindex="-1"></a>             <span class="at">color =</span> brand<span class="sc">$</span>ink, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
-<span id="cb8-164"><a href="#cb8-164" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> VaR_lo, <span class="at">xmax =</span> VaR_hi), <span class="at">orientation =</span> <span class="st">"y"</span>, <span class="at">width =</span> <span class="fl">0.25</span>, <span class="at">color =</span> brand<span class="sc">$</span>muted) <span class="sc">+</span></span>
-<span id="cb8-165"><a href="#cb8-165" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> brand<span class="sc">$</span>accent, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
-<span id="cb8-166"><a href="#cb8-166" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="fu">vars</span>(level), <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb8-167"><a href="#cb8-167" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">labels =</span> eur_k, <span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">1e5</span>, <span class="fl">3e5</span>, <span class="fl">1e6</span>)) <span class="sc">+</span></span>
-<span id="cb8-168"><a href="#cb8-168" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Single-loss VaR (log scale)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb8-169"><a href="#cb8-169" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_brand</span>()</span>
-<span id="cb8-170"><a href="#cb8-170" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-171"><a href="#cb8-171" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-174"><a href="#cb8-174" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-175"><a href="#cb8-175" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb8-176"><a href="#cb8-176" aria-hidden="true" tabindex="-1"></a>gpd_rows <span class="ot">&lt;-</span> <span class="fu">filter</span>(capital, model <span class="sc">==</span> <span class="st">"GPD"</span>)</span>
-<span id="cb8-177"><a href="#cb8-177" aria-hidden="true" tabindex="-1"></a>gpd9995 <span class="ot">&lt;-</span> <span class="fu">cap</span>(<span class="st">"GPD"</span>, <span class="fl">0.9995</span>)</span>
-<span id="cb8-178"><a href="#cb8-178" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-179"><a href="#cb8-179" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-180"><a href="#cb8-180" aria-hidden="true" tabindex="-1"></a>On this register the GPD point estimates are <span class="in">`r vs(1 + cap("GPD", 0.99)$VaR_err)`</span>, <span class="in">`r vs(1 + gpd999$VaR_err)`</span> and <span class="in">`r vs(1 + gpd9995$VaR_err)`</span> the true VaR at 99%, 99.9% and 99.95%. For ES the corresponding figures are <span class="in">`r vs(1 + cap("GPD", 0.99)$ES_err)`</span>, <span class="in">`r vs(1 + gpd999$ES_err)`</span> and <span class="in">`r vs(1 + gpd9995$ES_err)`</span>.</span>
-<span id="cb8-181"><a href="#cb8-181" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-182"><a href="#cb8-182" aria-hidden="true" tabindex="-1"></a>The ordering against the log-normal depends on how the log-normal is fitted. At 99.9%, LN-full is <span class="in">`r vs(1 + ln_models_999[["LN-full"]]$VaR_err)`</span> the truth and LN-trunc is <span class="in">`r vs(1 + ln_models_999[["LN-trunc"]]$VaR_err)`</span> it.</span>
-<span id="cb8-183"><a href="#cb8-183" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-184"><a href="#cb8-184" aria-hidden="true" tabindex="-1"></a>The uncertainty is large. The GPD's 95% interval at 99.95% spans <span class="in">`r eur_k(gpd9995$VaR_lo)`</span> to <span class="in">`r eur_k(gpd9995$VaR_hi)`</span>, a factor of about <span class="in">`r number(gpd9995$VaR_hi / gpd9995$VaR_lo, accuracy = 1)`</span>, and it reaches much further above the estimate than below it. The log-normal intervals are narrower, but they measure only sampling noise within an assumed shape. A narrow interval around a wrong assumption is not precision.</span>
+<span id="cb8-148"><a href="#cb8-148" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-149"><a href="#cb8-149" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb8-150"><a href="#cb8-150" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">exr</span>(<span class="st">"LN-full"</span>) <span class="sc">&lt;</span> <span class="fu">exr</span>(<span class="st">"Observed"</span>), <span class="fu">exr</span>(<span class="st">"LN-trunc"</span>) <span class="sc">&lt;</span> <span class="fu">exr</span>(<span class="st">"LN-full"</span>))</span>
+<span id="cb8-151"><a href="#cb8-151" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-152"><a href="#cb8-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-155"><a href="#cb8-155" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-156"><a href="#cb8-156" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: severity-table-helper</span></span>
+<span id="cb8-157"><a href="#cb8-157" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb8-158"><a href="#cb8-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-159"><a href="#cb8-159" aria-hidden="true" tabindex="-1"></a>model_order <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"True (generator)"</span>, <span class="st">"GPD"</span>, <span class="st">"LN-full"</span>, <span class="st">"LN-trunc"</span>, <span class="st">"LN-naive"</span>, <span class="st">"Historical simulation"</span>)</span>
+<span id="cb8-160"><a href="#cb8-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-161"><a href="#cb8-161" aria-hidden="true" tabindex="-1"></a>wide_table <span class="ot">&lt;-</span> <span class="cf">function</span>(value, lo, hi) {</span>
+<span id="cb8-162"><a href="#cb8-162" aria-hidden="true" tabindex="-1"></a>  capital <span class="sc">|&gt;</span></span>
+<span id="cb8-163"><a href="#cb8-163" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb8-164"><a href="#cb8-164" aria-hidden="true" tabindex="-1"></a>      <span class="at">cell =</span> <span class="fu">if_else</span>(<span class="fu">is.na</span>({{ lo }}), <span class="fu">eur_k</span>({{ value }}),</span>
+<span id="cb8-165"><a href="#cb8-165" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">paste0</span>(<span class="fu">eur_k</span>({{ value }}), <span class="st">" ("</span>, <span class="fu">eur_k</span>({{ lo }}), <span class="st">"–"</span>, <span class="fu">eur_k</span>({{ hi }}), <span class="st">")"</span>)),</span>
+<span id="cb8-166"><a href="#cb8-166" aria-hidden="true" tabindex="-1"></a>      <span class="at">level =</span> <span class="fu">level_label</span>(confidence_level),</span>
+<span id="cb8-167"><a href="#cb8-167" aria-hidden="true" tabindex="-1"></a>      <span class="at">model =</span> <span class="fu">factor</span>(model, model_order)</span>
+<span id="cb8-168"><a href="#cb8-168" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb8-169"><a href="#cb8-169" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(model, level, cell) <span class="sc">|&gt;</span></span>
+<span id="cb8-170"><a href="#cb8-170" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> level, <span class="at">values_from =</span> cell) <span class="sc">|&gt;</span></span>
+<span id="cb8-171"><a href="#cb8-171" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(model) <span class="sc">|&gt;</span></span>
+<span id="cb8-172"><a href="#cb8-172" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(<span class="at">Model =</span> model) <span class="sc">|&gt;</span></span>
+<span id="cb8-173"><a href="#cb8-173" aria-hidden="true" tabindex="-1"></a>    <span class="fu">house_table</span>()</span>
+<span id="cb8-174"><a href="#cb8-174" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-175"><a href="#cb8-175" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-176"><a href="#cb8-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-179"><a href="#cb8-179" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-180"><a href="#cb8-180" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-var</span></span>
+<span id="cb8-181"><a href="#cb8-181" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Single-Loss VaR with 95% Confidence Intervals"</span></span>
+<span id="cb8-182"><a href="#cb8-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-183"><a href="#cb8-183" aria-hidden="true" tabindex="-1"></a><span class="fu">wide_table</span>(VaR, VaR_lo, VaR_hi)</span>
+<span id="cb8-184"><a href="#cb8-184" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb8-185"><a href="#cb8-185" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-186"><a href="#cb8-186" aria-hidden="true" tabindex="-1"></a>Historical simulation cannot go beyond the largest loss on record. With <span class="in">`r comma(n_tot)`</span> observations, any level above <span class="in">`r level_label(round(1 - 1 / (n_tot - 1), 3))`</span> leaves at most one of them, so its ES at 99.9% and 99.95% is the sample maximum, <span class="in">`r eur_k(par_value("sample_max_eur"))`</span>.</span>
+<span id="cb8-186"><a href="#cb8-186" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row is one method, and each column a confidence level. A figure is the single loss exceeded with only a 1%, 0.1% or 0.05% chance. The bracketed range is a 95% confidence interval: the values reasonably consistent with the data under that method. “True” comes from the data generator.</span>
+<span id="cb8-187"><a href="#cb8-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-188"><a href="#cb8-188" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** At 99.9%, the GPD is <span class="in">`r vs(1 + gpd999$VaR_err)`</span> the true value, LN-full is <span class="in">`r vs(1 + ln_models_999[['LN-full']]$VaR_err)`</span> it and LN-trunc is <span class="in">`r vs(1 + ln_models_999[['LN-trunc']]$VaR_err)`</span> it. So a log-normal can land on either side, depending on how it is fitted. The GPD stays below the truth at all three levels.</span>
+<span id="cb8-189"><a href="#cb8-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-192"><a href="#cb8-192" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-193"><a href="#cb8-193" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-es</span></span>
+<span id="cb8-194"><a href="#cb8-194" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Single-Loss Expected Shortfall with 95% Confidence Intervals"</span></span>
+<span id="cb8-195"><a href="#cb8-195" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-196"><a href="#cb8-196" aria-hidden="true" tabindex="-1"></a><span class="fu">wide_table</span>(ES, ES_lo, ES_hi)</span>
+<span id="cb8-197"><a href="#cb8-197" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-198"><a href="#cb8-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-199"><a href="#cb8-199" aria-hidden="true" tabindex="-1"></a>**How to read the table.** The layout matches the VaR table, but each figure is now the average size of a loss beyond the VaR point (Expected Shortfall).</span>
+<span id="cb8-200"><a href="#cb8-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-201"><a href="#cb8-201" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** The GPD is <span class="in">`r vs(1 + cap('GPD', 0.99)$ES_err)`</span>, <span class="in">`r vs(1 + cap('GPD', 0.999)$ES_err)`</span> and <span class="in">`r vs(1 + cap('GPD', 0.9995)$ES_err)`</span> the truth at the three levels, and its ranges are much wider than for VaR. Historical simulation gives the same <span class="in">`r eur_k(par_value('sample_max_eur'))`</span> at 99.9% and 99.95%. That is the largest loss on record: beyond it, the method has nothing left to average.</span>
+<span id="cb8-202"><a href="#cb8-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-205"><a href="#cb8-205" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-206"><a href="#cb8-206" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-severity-intervals</span></span>
+<span id="cb8-207"><a href="#cb8-207" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Single-Loss VaR by Model: Estimate, 95% Interval and True Value (dashed)"</span></span>
+<span id="cb8-208"><a href="#cb8-208" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5</span></span>
+<span id="cb8-209"><a href="#cb8-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-210"><a href="#cb8-210" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> capital <span class="sc">|&gt;</span></span>
+<span id="cb8-211"><a href="#cb8-211" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">level =</span> <span class="fu">factor</span>(<span class="fu">paste</span>(<span class="st">"VaR"</span>, <span class="fu">level_label</span>(confidence_level)),</span>
+<span id="cb8-212"><a href="#cb8-212" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">paste</span>(<span class="st">"VaR"</span>, <span class="fu">level_label</span>(params<span class="sc">$</span>analysis<span class="sc">$</span>confidence_levels))))</span>
+<span id="cb8-213"><a href="#cb8-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-214"><a href="#cb8-214" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">filter</span>(plot_data, model <span class="sc">!=</span> <span class="st">"True (generator)"</span>),</span>
+<span id="cb8-215"><a href="#cb8-215" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(VaR, <span class="fu">factor</span>(model, <span class="fu">rev</span>(model_order[<span class="sc">-</span><span class="dv">1</span>])))) <span class="sc">+</span></span>
+<span id="cb8-216"><a href="#cb8-216" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">data =</span> <span class="fu">filter</span>(plot_data, model <span class="sc">==</span> <span class="st">"True (generator)"</span>), <span class="fu">aes</span>(<span class="at">xintercept =</span> VaR),</span>
+<span id="cb8-217"><a href="#cb8-217" aria-hidden="true" tabindex="-1"></a>             <span class="at">color =</span> brand<span class="sc">$</span>ink, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb8-218"><a href="#cb8-218" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> VaR_lo, <span class="at">xmax =</span> VaR_hi), <span class="at">orientation =</span> <span class="st">"y"</span>, <span class="at">width =</span> <span class="fl">0.25</span>, <span class="at">color =</span> brand<span class="sc">$</span>muted) <span class="sc">+</span></span>
+<span id="cb8-219"><a href="#cb8-219" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> brand<span class="sc">$</span>accent, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb8-220"><a href="#cb8-220" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="fu">vars</span>(level), <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb8-221"><a href="#cb8-221" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">labels =</span> eur_k, <span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">1e5</span>, <span class="fl">3e5</span>, <span class="fl">1e6</span>)) <span class="sc">+</span></span>
+<span id="cb8-222"><a href="#cb8-222" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Single-loss VaR (log scale)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb8-223"><a href="#cb8-223" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_brand</span>()</span>
+<span id="cb8-224"><a href="#cb8-224" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-225"><a href="#cb8-225" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-226"><a href="#cb8-226" aria-hidden="true" tabindex="-1"></a>**How to read the plot.** This pictures the VaR table. Each dot is a method's estimate, the horizontal bar its 95% range, and the dashed line the true value. A bar that crosses the line is consistent with the truth. The horizontal axis is on a log scale.</span>
+<span id="cb8-227"><a href="#cb8-227" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-228"><a href="#cb8-228" aria-hidden="true" tabindex="-1"></a>**What the plot tells you.** The GPD bar crosses the true value at all three levels, but stretches far to the right: at 99.95% its top is about <span class="in">`r number(gpd9995$VaR_hi / gpd9995$VaR_lo, accuracy = 1)`</span> times its bottom. LN-full's narrower bars miss the truth entirely. A narrow range is not the same as accuracy: it reflects only chance variation, assuming the model's shape is right.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

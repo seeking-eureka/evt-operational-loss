@@ -16,6 +16,42 @@ stopifnot(
   "LN-trunc no longer below GPD" = ln_models_999$`LN-trunc`$VaR < gpd999$VaR,
   "xi interval no longer includes zero" = xi_ci[1] < 0
 )
+
+gpd9995 <- cap("GPD", 0.9995)
+return_levels <- read_data("return_level_data.csv")
+long_run <- slice_max(return_levels, return_period_years, n = 1)
+qq_pp <- read_data("qq_pp_data.csv")
+
+# Points of the two upper diagnostic plots that fall outside their 95% bands
+outside_q <- with(qq_pp, sum(empirical_exceedance_eur < quantile_lo |
+                               empirical_exceedance_eur > quantile_hi))
+outside_p <- with(qq_pp, sum(
+  empirical_prob < approx(empirical_prob, prob_lo, model_prob, rule = 2)$y |
+    empirical_prob > approx(empirical_prob, prob_hi, model_prob, rule = 2)$y))
+inside_text <- if (outside_q + outside_p == 0) {
+  "In the top two views, every point lies inside the shaded bands."
+} else {
+  paste0("In the top two views, ", outside_p, " probability points and ", outside_q,
+         " loss points fall outside the shaded bands.")
+}
+
+covers <- function(m) {
+  truth <- filter(capital, model == "True (generator)") |> arrange(confidence_level)
+  est <- filter(capital, model == m) |> arrange(confidence_level)
+  sum(est$VaR_lo <= truth$VaR & truth$VaR <= est$VaR_hi)
+}
+
+# The notes below state these directions; the render stops if one reverses.
+stopifnot(
+  outside_q + outside_p <= 0.05 * 2 * nrow(qq_pp),
+  covers("GPD") == 3, covers("LN-full") == 0,
+  all(filter(capital, model == "GPD")$VaR_err < 0),
+  all(filter(capital, model == "GPD")$ES_err < 0),
+  cap("GPD", 0.999)$ES_hi - cap("GPD", 0.999)$ES_lo > cap("GPD", 0.999)$VaR_hi - cap("GPD", 0.999)$VaR_lo,
+  cap("Historical simulation", 0.999)$ES == par_value("sample_max_eur"),
+  cap("Historical simulation", 0.9995)$ES == par_value("sample_max_eur"),
+  abs(exr("True (generator)") - exr("Observed")) < 0.03
+)
 ```
 
 This page fits the Generalized Pareto Distribution (GPD) to losses above the [threshold chosen on the Data page](data.qmd#sec-threshold), tests the fit, and compares its estimates of a single large loss with log-normal fits and historical simulation.
@@ -34,7 +70,9 @@ tibble(
   house_table()
 ```
 
-The fitted shape is ξ = `r num2(xi_hat)`, with an approximate 95% confidence interval of `r num2(xi_ci[1])` to `r num2(xi_ci[2])`. The interval includes zero, so `r n_u` exceedances cannot establish on their own that the tail follows a power law. The generator's heavy component has ξ = `r num2(true_xi)`, inside the interval.
+**How to read the table.** The tail model has two settings, estimated from the `r n_u` losses above the threshold. Shape (ξ) controls how quickly very large losses become rare: above zero means they fade slowly. Scale (σ) sets the typical size of the amount above the threshold. The standard error shows how precisely each is known.
+
+**What the table tells you.** The shape is estimated at `r num2(xi_hat)`, but its 95% range runs from `r num2(xi_ci[1])` to `r num2(xi_ci[2])`. Because that range includes zero, these losses alone cannot establish that the tail is heavy. The value used to generate the large losses, `r num2(true_xi)`, lies inside the range. With real data there would be no such answer to check.
 
 ```{r}
 #| label: tbl-gof
@@ -46,6 +84,10 @@ gof |>
   house_table()
 ```
 
+**How to read the table.** These are two standard checks of whether the fitted model matches the losses above the threshold. The statistic measures the mismatch, with larger values meaning a worse match. The p-value is the chance of a mismatch at least this large if the model were right, judged by refitting it to many simulated samples.
+
+**What the table tells you.** Neither check rejects the model: the p-values are `r num2(gof$p_value[1])` and `r num2(gof$p_value[2])`, far above the usual 0.05 cut-off. This means the data are compatible with the model, not that it is correct. With only `r n_u` losses above the threshold, these checks could easily miss a moderate flaw.
+
 ```{r}
 #| label: fig-gpd-diagnostics
 #| fig-cap: "GPD Diagnostics with 95% Envelopes"
@@ -53,12 +95,14 @@ gof |>
 knitr::include_graphics("output/evt_diagnostic_panel.png")
 ```
 
+**How to read the plot.** There are four views. The top two compare the model with the data: probabilities on the left, loss amounts above the threshold on the right. Points on the dashed line mean perfect agreement, and shading shows where 95% of points should fall one at a time if the model were right. Bottom left shows the single loss expected to be exceeded once in a given number of years, with its uncertainty. Bottom right compares the spread of actual excess losses (bars) with the model's curve.
+
+**What the plot tells you.** `r inside_text` The model matches the data about as well as chance allows. The shading widens sharply for the largest losses, and the once-in-many-years figures become very uncertain: at `r max(return_levels$return_period_years)` years the range runs from `r eur_k(long_run$lo)` to `r eur_m(long_run$hi)`.
+
 ```{r}
 #| echo: false
 stopifnot(all(gof$p_value > 0.05))
 ```
-
-Neither test rejects the GPD (Anderson–Darling p = `r num2(gof$p_value[1])`, Cramér–von Mises p = `r num2(gof$p_value[2])`). That means the data are compatible with a GPD above the threshold. It does not show that the GPD is correct, and with `r n_u` exceedances these tests have limited power. The shaded bands are pointwise 95% envelopes; the widening band on the quantile plot shows how little the data constrain the largest losses. The return level chart reads in years: the level a single loss is expected to exceed once in that many years.
 
 ## Single-Loss Severity Estimates {#sec-severity}
 
@@ -83,12 +127,14 @@ exceedance |>
   house_table()
 ```
 
+**How to read the table.** Each row shows the share of losses larger than the threshold, and what that share means as a count out of `r n_tot` losses. “Observed” is what the register contains. The LN rows and “True” come from each model or from the data generator. The GPD is absent because it takes the observed share as given.
+
+**What the table tells you.** All three log-normal fits expect fewer large losses than the `r pct(exr('Observed'))` observed: `r pct(exr('LN-full'))` for LN-full, `r pct(exr('LN-trunc'))` for LN-trunc and `r pct(exr('LN-naive'))` for LN-naive. A model that misses how often large losses occur deserves caution about how large they get. The true share is close to the observed one.
+
 ```{r}
 #| echo: false
 stopifnot(exr("LN-full") < exr("Observed"), exr("LN-trunc") < exr("LN-full"))
 ```
-
-All the log-normal fits expect fewer large losses than the `r pct(exr("Observed"))` observed: `r pct(exr("LN-full"))` for LN-full, `r pct(exr("LN-trunc"))` for LN-trunc and `r pct(exr("LN-naive"))` for LN-naive.
 
 ```{r}
 #| label: severity-table-helper
@@ -119,12 +165,20 @@ wide_table <- function(value, lo, hi) {
 wide_table(VaR, VaR_lo, VaR_hi)
 ```
 
+**How to read the table.** Each row is one method, and each column a confidence level. A figure is the single loss exceeded with only a 1%, 0.1% or 0.05% chance. The bracketed range is a 95% confidence interval: the values reasonably consistent with the data under that method. “True” comes from the data generator.
+
+**What the table tells you.** At 99.9%, the GPD is `r vs(1 + gpd999$VaR_err)` the true value, LN-full is `r vs(1 + ln_models_999[['LN-full']]$VaR_err)` it and LN-trunc is `r vs(1 + ln_models_999[['LN-trunc']]$VaR_err)` it. So a log-normal can land on either side, depending on how it is fitted. The GPD stays below the truth at all three levels.
+
 ```{r}
 #| label: tbl-es
 #| tbl-cap: "Single-Loss Expected Shortfall with 95% Confidence Intervals"
 
 wide_table(ES, ES_lo, ES_hi)
 ```
+
+**How to read the table.** The layout matches the VaR table, but each figure is now the average size of a loss beyond the VaR point (Expected Shortfall).
+
+**What the table tells you.** The GPD is `r vs(1 + cap('GPD', 0.99)$ES_err)`, `r vs(1 + cap('GPD', 0.999)$ES_err)` and `r vs(1 + cap('GPD', 0.9995)$ES_err)` the truth at the three levels, and its ranges are much wider than for VaR. Historical simulation gives the same `r eur_k(par_value('sample_max_eur'))` at 99.9% and 99.95%. That is the largest loss on record: beyond it, the method has nothing left to average.
 
 ```{r}
 #| label: fig-severity-intervals
@@ -147,16 +201,7 @@ ggplot(filter(plot_data, model != "True (generator)"),
   theme_brand()
 ```
 
-```{r}
-#| echo: false
-gpd_rows <- filter(capital, model == "GPD")
-gpd9995 <- cap("GPD", 0.9995)
-```
+**How to read the plot.** This pictures the VaR table. Each dot is a method's estimate, the horizontal bar its 95% range, and the dashed line the true value. A bar that crosses the line is consistent with the truth. The horizontal axis is on a log scale.
 
-On this register the GPD point estimates are `r vs(1 + cap("GPD", 0.99)$VaR_err)`, `r vs(1 + gpd999$VaR_err)` and `r vs(1 + gpd9995$VaR_err)` the true VaR at 99%, 99.9% and 99.95%. For ES the corresponding figures are `r vs(1 + cap("GPD", 0.99)$ES_err)`, `r vs(1 + gpd999$ES_err)` and `r vs(1 + gpd9995$ES_err)`.
+**What the plot tells you.** The GPD bar crosses the true value at all three levels, but stretches far to the right: at 99.95% its top is about `r number(gpd9995$VaR_hi / gpd9995$VaR_lo, accuracy = 1)` times its bottom. LN-full's narrower bars miss the truth entirely. A narrow range is not the same as accuracy: it reflects only chance variation, assuming the model's shape is right.
 
-The ordering against the log-normal depends on how the log-normal is fitted. At 99.9%, LN-full is `r vs(1 + ln_models_999[["LN-full"]]$VaR_err)` the truth and LN-trunc is `r vs(1 + ln_models_999[["LN-trunc"]]$VaR_err)` it.
-
-The uncertainty is large. The GPD's 95% interval at 99.95% spans `r eur_k(gpd9995$VaR_lo)` to `r eur_k(gpd9995$VaR_hi)`, a factor of about `r number(gpd9995$VaR_hi / gpd9995$VaR_lo, accuracy = 1)`, and it reaches much further above the estimate than below it. The log-normal intervals are narrower, but they measure only sampling noise within an assumed shape. A narrow interval around a wrong assumption is not precision.
-
-Historical simulation cannot go beyond the largest loss on record. With `r comma(n_tot)` observations, any level above `r level_label(round(1 - 1 / (n_tot - 1), 3))` leaves at most one of them, so its ES at 99.9% and 99.95% is the sample maximum, `r eur_k(par_value("sample_max_eur"))`.

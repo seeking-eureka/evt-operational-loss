@@ -8,6 +8,19 @@ subtitle: "The Tail You Cannot Fit: the loss register and the tail threshold"
 #| include: false
 
 source("R/00_setup.R")
+
+by_type <- register |>
+  summarise(n_events = n(), total_loss = sum(net_loss_eur), .by = basel_event_type)
+top_count <- slice_max(by_type, n_events, n = 1)
+top_total <- slice_max(by_type, total_loss, n = 1)
+sens99 <- filter(sensitivity, confidence_level == 0.99)
+sens999 <- filter(sensitivity, confidence_level == 0.999)
+
+# The notes below state these directions; the render stops if one reverses.
+stopifnot(
+  top_count$basel_event_type != top_total$basel_event_type,
+  diff(range(sens999$VaR)) > 3 * diff(range(sens99$VaR))
+)
 ```
 
 This page describes the losses being modeled and where the tail is taken to start. The method is Peaks-Over-Threshold (POT): losses above a threshold are modeled with a Generalized Pareto Distribution (GPD). Tail results are reported as Value-at-Risk (VaR), the level a loss exceeds with a given small probability, and Expected Shortfall (ES), the average loss beyond it.
@@ -32,6 +45,10 @@ register |>
     col.names = c("Basel Event Type", "Events (n)", "Median Loss (€)", "Mean Loss (€)", "Total Loss (€)")
   )
 ```
+
+**How to read the table.** Each row is one type of loss event, using the standard banking categories. The columns give how many events there were, the middle-sized loss (median), the average loss (mean) and the total lost over five years. Amounts are net of recoveries. Rows are sorted by total, largest first.
+
+**What the table tells you.** The most frequent type is not the costliest. `r top_count$basel_event_type` has the most events (`r top_count$n_events`), but `r top_total$basel_event_type` has the largest total (`r eur_m(top_total$total_loss)`). Averages well above medians show that a few large losses pull each category up. These are synthetic figures, so the ranking says nothing about real institutions.
 
 ```{r}
 #| label: fig-loss-histogram
@@ -69,7 +86,9 @@ ggplot(register, aes(net_loss_eur)) +
   theme_brand()
 ```
 
-The second hump just above the dotted line is where the generator's heavy-tailed losses begin. No single log-normal curve can follow it.
+**How to read the plot.** Bars show how losses are spread by size. The horizontal axis is on a log scale, so each labelled step is ten times the last. The two curves are bell-shaped (log-normal) descriptions of the losses: the solid one uses every loss, the dashed one only losses below the dotted threshold line.
+
+**What the plot tells you.** Most losses cluster around `r eur_k(median(register$net_loss_eur))`. A second hump appears just above the threshold, where the data generator's large-loss component begins. Neither single curve can follow it. A curve that looks reasonable for everyday losses can therefore be badly wrong about rare, expensive ones, which matter most for capital.
 
 ## Why a Good Fit in the Middle Says Little About the Tail {#sec-theory}
 
@@ -86,13 +105,6 @@ The shape parameter ξ summarizes the tail. At ξ = 0 the excesses are exponenti
 POT needs a threshold above which the GPD is treated as valid. Set it too low and ordinary losses contaminate the tail; set it too high and too few exceedances remain.
 
 ```{r}
-#| label: fig-mep-stability
-#| fig-cap: "Mean Excess Plot and Shape Parameter Stability"
-
-knitr::include_graphics("output/mep_stability_panel.png")
-```
-
-```{r}
 #| echo: false
 me_window <- filter(mep, threshold_eur >= 25000, threshold_eur <= u)
 me_peak <- slice_max(me_window, mean_excess_eur, n = 1)
@@ -104,7 +116,17 @@ stopifnot(me_at_u$mean_excess_eur < me_peak$mean_excess_eur,
           all(st_low$xi < 0), st_peak$threshold_eur > u - 5000, st_last$xi < st_peak$xi)
 ```
 
-Neither diagnostic gives a clean answer. The mean excess falls steadily from `r eur_k(me_peak$mean_excess_eur)` at a threshold of `r eur_k(me_peak$threshold_eur)` to `r eur_k(me_at_u$mean_excess_eur)` near `r eur_k(u)`, then rises again. A falling mean excess is the signature of a negative ξ over that range. The fitted ξ does not settle on a plateau either: it is below zero between about `r eur_k(min(st_low$threshold_eur))` and `r eur_k(max(st_low$threshold_eur))`, rises to `r num2(st_peak$xi)` near `r eur_k(st_peak$threshold_eur)`, and drifts down to `r num2(st_last$xi)` at `r eur_k(st_last$threshold_eur)`.
+```{r}
+#| label: fig-mep-stability
+#| fig-cap: "Mean Excess Plot and Shape Parameter Stability"
+
+knitr::include_graphics("output/mep_stability_panel.png")
+```
+
+**How to read the plot.** Each point tries a different threshold. On the left, the vertical axis is the average amount by which losses exceed that threshold. On the right, it is the fitted tail shape ξ, where higher values mean very large losses are more likely. Shading shows 95% uncertainty, and the dashed line marks the chosen threshold.
+
+**What the plot tells you.** Neither picture gives a clean answer. The average excess falls from `r eur_k(me_peak$mean_excess_eur)` to `r eur_k(me_at_u$mean_excess_eur)` as the threshold approaches `r eur_k(u)`, then rises again. The shape is below zero around `r eur_k(min(st_low$threshold_eur))`–`r eur_k(max(st_low$threshold_eur))`, peaks at `r num2(st_peak$xi)` and then eases. A stable, flat stretch would have made the choice easy; there is none.
+
 
 The threshold of `r eur(u)` is kept as the default, leaving `r n_u` exceedances. It is a judgment, not a result. It also sits close to the `r eur_k(params$generator$tail_scale_eur)` gross loss at which the generator's heavy-tailed component begins, something an analyst with real data would not know. The table shows what other reasonable choices would give.
 
@@ -127,9 +149,7 @@ sensitivity |>
   house_table()
 ```
 
-```{r}
-#| echo: false
-sens999 <- filter(sensitivity, confidence_level == 0.999)
-```
+**How to read the table.** Each row repeats the tail analysis with a different threshold. Exceedances are the losses above it. ξ and σ describe the shape and spread of the fitted tail, with a 95% confidence interval (CI) for ξ. VaR columns give a single loss exceeded with a small probability; ES columns give the average loss beyond that point.
 
-Across these thresholds the 99.9% single-loss VaR ranges from `r eur_k(min(sens999$VaR))` to `r eur_k(max(sens999$VaR))`.
+**What the table tells you.** The threshold hardly matters at the 99% level, where VaR stays between `r eur_k(min(sens99$VaR))` and `r eur_k(max(sens99$VaR))`. It matters much more further out: 99.9% VaR ranges from `r eur_k(min(sens999$VaR))` to `r eur_k(max(sens999$VaR))`. A committee should therefore ask which threshold produced a tail figure and what the neighboring choices would have given.
+

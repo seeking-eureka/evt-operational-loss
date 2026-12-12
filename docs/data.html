@@ -313,6 +313,8 @@ Table&nbsp;1: NexaCore Operational Losses by Basel Event Type, 2020–2024
 </figure>
 </div>
 </div>
+<p><strong>How to read the table.</strong> Each row is one type of loss event, using the standard banking categories. The columns give how many events there were, the middle-sized loss (median), the average loss (mean) and the total lost over five years. Amounts are net of recoveries. Rows are sorted by total, largest first.</p>
+<p><strong>What the table tells you.</strong> The most frequent type is not the costliest. Execution / Delivery / Process Management has the most events (158), but External Fraud has the largest total (€4.64m). Averages well above medians show that a few large losses pull each category up. These are synthetic figures, so the ranking says nothing about real institutions.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -359,7 +361,8 @@ Figure&nbsp;1: Empirical Loss Distribution with Two Log-Normal Fits (log scale)
 </div>
 </div>
 </div>
-<p>The second hump just above the dotted line is where the generator’s heavy-tailed losses begin. No single log-normal curve can follow it.</p>
+<p><strong>How to read the plot.</strong> Bars show how losses are spread by size. The horizontal axis is on a log scale, so each labelled step is ten times the last. The two curves are bell-shaped (log-normal) descriptions of the losses: the solid one uses every loss, the dashed one only losses below the dotted threshold line.</p>
+<p><strong>What the plot tells you.</strong> Most losses cluster around €13k. A second hump appears just above the threshold, where the data generator’s large-loss component begins. Neither single curve can follow it. A curve that looks reasonable for everyday losses can therefore be badly wrong about rare, expensive ones, which matter most for capital.</p>
 </section>
 <section id="sec-theory" class="level2">
 <h2 class="anchored" data-anchor-id="sec-theory">Why a Good Fit in the Middle Says Little About the Tail</h2>
@@ -389,7 +392,8 @@ Figure&nbsp;2: Mean Excess Plot and Shape Parameter Stability
 </div>
 </div>
 </div>
-<p>Neither diagnostic gives a clean answer. The mean excess falls steadily from €62k at a threshold of €38k to €44k near €75k, then rises again. A falling mean excess is the signature of a negative ξ over that range. The fitted ξ does not settle on a plateau either: it is below zero between about €26k and €50k, rises to 0.36 near €82k, and drifts down to 0.12 at €112k.</p>
+<p><strong>How to read the plot.</strong> Each point tries a different threshold. On the left, the vertical axis is the average amount by which losses exceed that threshold. On the right, it is the fitted tail shape ξ, where higher values mean very large losses are more likely. Shading shows 95% uncertainty, and the dashed line marks the chosen threshold.</p>
+<p><strong>What the plot tells you.</strong> Neither picture gives a clean answer. The average excess falls from €62k to €44k as the threshold approaches €75k, then rises again. The shape is below zero around €26k–€50k, peaks at 0.36 and then eases. A stable, flat stretch would have made the choice easy; there is none.</p>
 <p>The threshold of €75,000 is kept as the default, leaving 83 exceedances. It is a judgment, not a result. It also sits close to the €80k gross loss at which the generator’s heavy-tailed component begins, something an analyst with real data would not know. The table shows what other reasonable choices would give.</p>
 <div class="cell">
 <details class="code-fold">
@@ -522,7 +526,8 @@ Table&nbsp;2: GPD Results by Threshold (single-loss VaR and ES)
 </figure>
 </div>
 </div>
-<p>Across these thresholds the 99.9% single-loss VaR ranges from €341k to €493k.</p>
+<p><strong>How to read the table.</strong> Each row repeats the tail analysis with a different threshold. Exceedances are the losses above it. ξ and σ describe the shape and spread of the fitted tail, with a 95% confidence interval (CI) for ξ. VaR columns give a single loss exceeded with a small probability; ES columns give the average loss beyond that point.</p>
+<p><strong>What the table tells you.</strong> The threshold hardly matters at the 99% level, where VaR stays between €214k and €222k. It matters much more further out: 99.9% VaR ranges from €341k to €493k. A committee should therefore ask which threshold produced a tail figure and what the neighboring choices would have given.</p>
 
 
 <!-- -->
@@ -1017,131 +1022,150 @@ Pickands, James. 1975. <span>“Statistical Inference Using Extreme Order Statis
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/00_setup.R"</span>)</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>This page describes the losses being modeled and where the tail is taken to start. The method is Peaks-Over-Threshold (POT): losses above a threshold are modeled with a Generalized Pareto Distribution (GPD). Tail results are reported as Value-at-Risk (VaR), the level a loss exceeds with a given small probability, and Expected Shortfall (ES), the average loss beyond it.</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="fu">## Operational Loss Data: NexaCore's Register {#sec-data}</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>The register covers <span class="in">`r params$generator$n_years`</span> years (2020–2024), about <span class="in">`r comma(rate)`</span> events a year, classified under the Basel II taxonomy of seven event types. The data are synthetic and the euro amounts are illustrative; NexaCore's scale is not calibrated to any real institution.</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>by_type <span class="ot">&lt;-</span> register <span class="sc">|&gt;</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n_events =</span> <span class="fu">n</span>(), <span class="at">total_loss =</span> <span class="fu">sum</span>(net_loss_eur), <span class="at">.by =</span> basel_event_type)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>top_count <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(by_type, n_events, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>top_total <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(by_type, total_loss, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>sens99 <span class="ot">&lt;-</span> <span class="fu">filter</span>(sensitivity, confidence_level <span class="sc">==</span> <span class="fl">0.99</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>sens999 <span class="ot">&lt;-</span> <span class="fu">filter</span>(sensitivity, confidence_level <span class="sc">==</span> <span class="fl">0.999</span>)</span>
 <span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-loss-summary</span></span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "NexaCore Operational Losses by Basel Event Type, 2020–2024"</span></span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>register <span class="sc">|&gt;</span></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_events =</span> <span class="fu">n</span>(), <span class="at">median_loss =</span> <span class="fu">median</span>(net_loss_eur),</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_loss =</span> <span class="fu">mean</span>(net_loss_eur), <span class="at">total_loss =</span> <span class="fu">sum</span>(net_loss_eur),</span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> basel_event_type</span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(total_loss)) <span class="sc">|&gt;</span></span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(</span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">0</span>, <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>),</span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Basel Event Type"</span>, <span class="st">"Events (n)"</span>, <span class="st">"Median Loss (€)"</span>, <span class="st">"Mean Loss (€)"</span>, <span class="st">"Total Loss (€)"</span>)</span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="co"># The notes below state these directions; the render stops if one reverses.</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  top_count<span class="sc">$</span>basel_event_type <span class="sc">!=</span> top_total<span class="sc">$</span>basel_event_type,</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">diff</span>(<span class="fu">range</span>(sens999<span class="sc">$</span>VaR)) <span class="sc">&gt;</span> <span class="dv">3</span> <span class="sc">*</span> <span class="fu">diff</span>(<span class="fu">range</span>(sens99<span class="sc">$</span>VaR))</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>This page describes the losses being modeled and where the tail is taken to start. The method is Peaks-Over-Threshold (POT): losses above a threshold are modeled with a Generalized Pareto Distribution (GPD). Tail results are reported as Value-at-Risk (VaR), the level a loss exceeds with a given small probability, and Expected Shortfall (ES), the average loss beyond it.</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="fu">## Operational Loss Data: NexaCore's Register {#sec-data}</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>The register covers <span class="in">`r params$generator$n_years`</span> years (2020–2024), about <span class="in">`r comma(rate)`</span> events a year, classified under the Basel II taxonomy of seven event types. The data are synthetic and the euro amounts are illustrative; NexaCore's scale is not calibrated to any real institution.</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-loss-summary</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "NexaCore Operational Losses by Basel Event Type, 2020–2024"</span></span>
 <span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-loss-histogram</span></span>
-<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Empirical Loss Distribution with Two Log-Normal Fits (log scale)"</span></span>
-<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5.5</span></span>
-<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>x_range <span class="ot">&lt;-</span> <span class="fu">range</span>(register<span class="sc">$</span>net_loss_eur)</span>
-<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a><span class="co"># Density per log10 unit, to match a histogram drawn on a log10 axis</span></span>
-<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>ln_curve <span class="ot">&lt;-</span> <span class="cf">function</span>(m, upper) {</span>
-<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">filter</span>(ln_params, model <span class="sc">==</span> m)</span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">model =</span> m, <span class="at">x =</span> <span class="dv">10</span><span class="sc">^</span><span class="fu">seq</span>(<span class="fu">log10</span>(x_range[<span class="dv">1</span>]), <span class="fu">log10</span>(upper), <span class="at">length.out =</span> <span class="dv">200</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">density =</span> <span class="fu">dlnorm</span>(x, fit<span class="sc">$</span>meanlog, fit<span class="sc">$</span>sdlog) <span class="sc">*</span> x <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">10</span>))</span>
-<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a><span class="co"># The truncated fit is conditional on a loss being below u, so it is rescaled to</span></span>
-<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a><span class="co"># the observed share of such losses</span></span>
-<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>trunc_fit <span class="ot">&lt;-</span> <span class="fu">filter</span>(ln_params, model <span class="sc">==</span> <span class="st">"LN-trunc"</span>)</span>
-<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>curves <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
-<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ln_curve</span>(<span class="st">"LN-full"</span>, x_range[<span class="dv">2</span>]),</span>
-<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ln_curve</span>(<span class="st">"LN-trunc"</span>, u) <span class="sc">|&gt;</span></span>
-<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">density =</span> density <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> n_u <span class="sc">/</span> n_tot) <span class="sc">/</span> <span class="fu">plnorm</span>(u, trunc_fit<span class="sc">$</span>meanlog, trunc_fit<span class="sc">$</span>sdlog))</span>
-<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>register <span class="sc">|&gt;</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_events =</span> <span class="fu">n</span>(), <span class="at">median_loss =</span> <span class="fu">median</span>(net_loss_eur),</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_loss =</span> <span class="fu">mean</span>(net_loss_eur), <span class="at">total_loss =</span> <span class="fu">sum</span>(net_loss_eur),</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> basel_event_type</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(total_loss)) <span class="sc">|&gt;</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">0</span>, <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>),</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Basel Event Type"</span>, <span class="st">"Events (n)"</span>, <span class="st">"Median Loss (€)"</span>, <span class="st">"Mean Loss (€)"</span>, <span class="st">"Total Loss (€)"</span>)</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row is one type of loss event, using the standard banking categories. The columns give how many events there were, the middle-sized loss (median), the average loss (mean) and the total lost over five years. Amounts are net of recoveries. Rows are sorted by total, largest first.</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** The most frequent type is not the costliest. <span class="in">`r top_count$basel_event_type`</span> has the most events (<span class="in">`r top_count$n_events`</span>), but <span class="in">`r top_total$basel_event_type`</span> has the largest total (<span class="in">`r eur_m(top_total$total_loss)`</span>). Averages well above medians show that a few large losses pull each category up. These are synthetic figures, so the ranking says nothing about real institutions.</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-loss-histogram</span></span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Empirical Loss Distribution with Two Log-Normal Fits (log scale)"</span></span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5.5</span></span>
 <span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(register, <span class="fu">aes</span>(net_loss_eur)) <span class="sc">+</span></span>
-<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)),</span>
-<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>                 <span class="at">bins =</span> <span class="dv">39</span>,</span>
-<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>                 <span class="at">fill =</span> brand<span class="sc">$</span>fill, <span class="at">color =</span> brand<span class="sc">$</span>muted) <span class="sc">+</span></span>
-<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> curves, <span class="fu">aes</span>(x, density, <span class="at">color =</span> model, <span class="at">linetype =</span> model), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> u, <span class="at">color =</span> brand<span class="sc">$</span>ink, <span class="at">linetype =</span> <span class="st">"dotted"</span>) <span class="sc">+</span></span>
-<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">labels =</span> <span class="fu">label_comma</span>()) <span class="sc">+</span></span>
-<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"LN-full"</span> <span class="ot">=</span> brand<span class="sc">$</span>ink, <span class="st">"LN-trunc"</span> <span class="ot">=</span> brand<span class="sc">$</span>accent)) <span class="sc">+</span></span>
-<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Net loss (EUR, log scale)"</span>, <span class="at">y =</span> <span class="st">"Density"</span>, <span class="at">color =</span> <span class="cn">NULL</span>, <span class="at">linetype =</span> <span class="cn">NULL</span>,</span>
-<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>       <span class="at">caption =</span> <span class="fu">paste0</span>(<span class="st">"LN-full: fitted to every loss. LN-trunc: fitted to losses up to "</span>, <span class="fu">eur</span>(u),</span>
-<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>                        <span class="st">" (dotted line), allowing for the cut-off."</span>)) <span class="sc">+</span></span>
-<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_brand</span>()</span>
-<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>The second hump just above the dotted line is where the generator's heavy-tailed losses begin. No single log-normal curve can follow it.</span>
-<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a><span class="fu">## Why a Good Fit in the Middle Says Little About the Tail {#sec-theory}</span></span>
-<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>A log-normal distribution is what results when a quantity is the product of many small, independent effects. Operational losses need not arise that way. A mis-keyed payment and a large external fraud are produced by different mechanisms. When a register mixes mechanisms, a single distribution is fitted mostly to the routine losses, because that is where most of the observations are, and a good fit there does not show that the far tail is right. NexaCore's register is such a mixture by construction.</span>
-<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>This does not make the log-normal "thin-tailed". It has a heavy tail in the technical sense (it is subexponential), although in extreme value terms it belongs to the Gumbel domain, where the shape parameter ξ equals zero.</span>
-<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>The Pickands–Balkema–de Haan theorem <span class="co">[</span><span class="ot">@balkema1974; @pickands1975</span><span class="co">]</span> gives the case for treating the tail separately. For any loss distribution in the domain of attraction of an extreme value distribution, the excesses over a threshold are increasingly well approximated by a GPD as the threshold rises toward the upper end of the distribution <span class="co">[</span><span class="ot">@coles2001; @embrechts1997</span><span class="co">]</span>. It is a limit result. It does not say that any particular threshold in a finite sample is high enough, and for log-normal data the approach to the limit is slow. A positive fitted ξ from a modest sample therefore does not by itself rule out a log-normal tail.</span>
-<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>The shape parameter ξ summarizes the tail. At ξ = 0 the excesses are exponential. Above zero the tail decays as a power law, leaving much more probability on very large losses.</span>
-<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a><span class="fu">## Threshold Selection {#sec-threshold}</span></span>
-<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a>POT needs a threshold above which the GPD is treated as valid. Set it too low and ordinary losses contaminate the tail; set it too high and too few exceedances remain.</span>
-<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-mep-stability</span></span>
-<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Mean Excess Plot and Shape Parameter Stability"</span></span>
-<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"output/mep_stability_panel.png"</span>)</span>
-<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>x_range <span class="ot">&lt;-</span> <span class="fu">range</span>(register<span class="sc">$</span>net_loss_eur)</span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a><span class="co"># Density per log10 unit, to match a histogram drawn on a log10 axis</span></span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>ln_curve <span class="ot">&lt;-</span> <span class="cf">function</span>(m, upper) {</span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">filter</span>(ln_params, model <span class="sc">==</span> m)</span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">model =</span> m, <span class="at">x =</span> <span class="dv">10</span><span class="sc">^</span><span class="fu">seq</span>(<span class="fu">log10</span>(x_range[<span class="dv">1</span>]), <span class="fu">log10</span>(upper), <span class="at">length.out =</span> <span class="dv">200</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">density =</span> <span class="fu">dlnorm</span>(x, fit<span class="sc">$</span>meanlog, fit<span class="sc">$</span>sdlog) <span class="sc">*</span> x <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">10</span>))</span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a><span class="co"># The truncated fit is conditional on a loss being below u, so it is rescaled to</span></span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a><span class="co"># the observed share of such losses</span></span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>trunc_fit <span class="ot">&lt;-</span> <span class="fu">filter</span>(ln_params, model <span class="sc">==</span> <span class="st">"LN-trunc"</span>)</span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>curves <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ln_curve</span>(<span class="st">"LN-full"</span>, x_range[<span class="dv">2</span>]),</span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ln_curve</span>(<span class="st">"LN-trunc"</span>, u) <span class="sc">|&gt;</span></span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">density =</span> density <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> n_u <span class="sc">/</span> n_tot) <span class="sc">/</span> <span class="fu">plnorm</span>(u, trunc_fit<span class="sc">$</span>meanlog, trunc_fit<span class="sc">$</span>sdlog))</span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(register, <span class="fu">aes</span>(net_loss_eur)) <span class="sc">+</span></span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)),</span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>                 <span class="at">bins =</span> <span class="dv">39</span>,</span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>                 <span class="at">fill =</span> brand<span class="sc">$</span>fill, <span class="at">color =</span> brand<span class="sc">$</span>muted) <span class="sc">+</span></span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> curves, <span class="fu">aes</span>(x, density, <span class="at">color =</span> model, <span class="at">linetype =</span> model), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> u, <span class="at">color =</span> brand<span class="sc">$</span>ink, <span class="at">linetype =</span> <span class="st">"dotted"</span>) <span class="sc">+</span></span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">labels =</span> <span class="fu">label_comma</span>()) <span class="sc">+</span></span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"LN-full"</span> <span class="ot">=</span> brand<span class="sc">$</span>ink, <span class="st">"LN-trunc"</span> <span class="ot">=</span> brand<span class="sc">$</span>accent)) <span class="sc">+</span></span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Net loss (EUR, log scale)"</span>, <span class="at">y =</span> <span class="st">"Density"</span>, <span class="at">color =</span> <span class="cn">NULL</span>, <span class="at">linetype =</span> <span class="cn">NULL</span>,</span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a>       <span class="at">caption =</span> <span class="fu">paste0</span>(<span class="st">"LN-full: fitted to every loss. LN-trunc: fitted to losses up to "</span>, <span class="fu">eur</span>(u),</span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a>                        <span class="st">" (dotted line), allowing for the cut-off."</span>)) <span class="sc">+</span></span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_brand</span>()</span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>**How to read the plot.** Bars show how losses are spread by size. The horizontal axis is on a log scale, so each labelled step is ten times the last. The two curves are bell-shaped (log-normal) descriptions of the losses: the solid one uses every loss, the dashed one only losses below the dotted threshold line.</span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a>**What the plot tells you.** Most losses cluster around <span class="in">`r eur_k(median(register$net_loss_eur))`</span>. A second hump appears just above the threshold, where the data generator's large-loss component begins. Neither single curve can follow it. A curve that looks reasonable for everyday losses can therefore be badly wrong about rare, expensive ones, which matter most for capital.</span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a><span class="fu">## Why a Good Fit in the Middle Says Little About the Tail {#sec-theory}</span></span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a>A log-normal distribution is what results when a quantity is the product of many small, independent effects. Operational losses need not arise that way. A mis-keyed payment and a large external fraud are produced by different mechanisms. When a register mixes mechanisms, a single distribution is fitted mostly to the routine losses, because that is where most of the observations are, and a good fit there does not show that the far tail is right. NexaCore's register is such a mixture by construction.</span>
 <span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a>me_window <span class="ot">&lt;-</span> <span class="fu">filter</span>(mep, threshold_eur <span class="sc">&gt;=</span> <span class="dv">25000</span>, threshold_eur <span class="sc">&lt;=</span> u)</span>
-<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>me_peak <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(me_window, mean_excess_eur, <span class="at">n =</span> <span class="dv">1</span>)</span>
-<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a>me_at_u <span class="ot">&lt;-</span> <span class="fu">slice_min</span>(mep, <span class="fu">abs</span>(threshold_eur <span class="sc">-</span> u), <span class="at">n =</span> <span class="dv">1</span>)</span>
-<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>st_low <span class="ot">&lt;-</span> <span class="fu">filter</span>(stability, threshold_eur <span class="sc">&gt;=</span> <span class="dv">25000</span>, threshold_eur <span class="sc">&lt;=</span> <span class="dv">55000</span>)</span>
-<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a>st_peak <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(stability, xi, <span class="at">n =</span> <span class="dv">1</span>)</span>
-<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a>st_last <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(stability, threshold_eur, <span class="at">n =</span> <span class="dv">1</span>)</span>
-<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(me_at_u<span class="sc">$</span>mean_excess_eur <span class="sc">&lt;</span> me_peak<span class="sc">$</span>mean_excess_eur,</span>
-<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(st_low<span class="sc">$</span>xi <span class="sc">&lt;</span> <span class="dv">0</span>), st_peak<span class="sc">$</span>threshold_eur <span class="sc">&gt;</span> u <span class="sc">-</span> <span class="dv">5000</span>, st_last<span class="sc">$</span>xi <span class="sc">&lt;</span> st_peak<span class="sc">$</span>xi)</span>
-<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a>Neither diagnostic gives a clean answer. The mean excess falls steadily from <span class="in">`r eur_k(me_peak$mean_excess_eur)`</span> at a threshold of <span class="in">`r eur_k(me_peak$threshold_eur)`</span> to <span class="in">`r eur_k(me_at_u$mean_excess_eur)`</span> near <span class="in">`r eur_k(u)`</span>, then rises again. A falling mean excess is the signature of a negative ξ over that range. The fitted ξ does not settle on a plateau either: it is below zero between about <span class="in">`r eur_k(min(st_low$threshold_eur))`</span> and <span class="in">`r eur_k(max(st_low$threshold_eur))`</span>, rises to <span class="in">`r num2(st_peak$xi)`</span> near <span class="in">`r eur_k(st_peak$threshold_eur)`</span>, and drifts down to <span class="in">`r num2(st_last$xi)`</span> at <span class="in">`r eur_k(st_last$threshold_eur)`</span>.</span>
-<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a>The threshold of <span class="in">`r eur(u)`</span> is kept as the default, leaving <span class="in">`r n_u`</span> exceedances. It is a judgment, not a result. It also sits close to the <span class="in">`r eur_k(params$generator$tail_scale_eur)`</span> gross loss at which the generator's heavy-tailed component begins, something an analyst with real data would not know. The table shows what other reasonable choices would give.</span>
-<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-threshold-sensitivity</span></span>
-<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "GPD Results by Threshold (single-loss VaR and ES)"</span></span>
+<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>This does not make the log-normal "thin-tailed". It has a heavy tail in the technical sense (it is subexponential), although in extreme value terms it belongs to the Gumbel domain, where the shape parameter ξ equals zero.</span>
+<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a>The Pickands–Balkema–de Haan theorem <span class="co">[</span><span class="ot">@balkema1974; @pickands1975</span><span class="co">]</span> gives the case for treating the tail separately. For any loss distribution in the domain of attraction of an extreme value distribution, the excesses over a threshold are increasingly well approximated by a GPD as the threshold rises toward the upper end of the distribution <span class="co">[</span><span class="ot">@coles2001; @embrechts1997</span><span class="co">]</span>. It is a limit result. It does not say that any particular threshold in a finite sample is high enough, and for log-normal data the approach to the limit is slow. A positive fitted ξ from a modest sample therefore does not by itself rule out a log-normal tail.</span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a>The shape parameter ξ summarizes the tail. At ξ = 0 the excesses are exponential. Above zero the tail decays as a power law, leaving much more probability on very large losses.</span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a><span class="fu">## Threshold Selection {#sec-threshold}</span></span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a>POT needs a threshold above which the GPD is treated as valid. Set it too low and ordinary losses contaminate the tail; set it too high and too few exceedances remain.</span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a>me_window <span class="ot">&lt;-</span> <span class="fu">filter</span>(mep, threshold_eur <span class="sc">&gt;=</span> <span class="dv">25000</span>, threshold_eur <span class="sc">&lt;=</span> u)</span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a>me_peak <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(me_window, mean_excess_eur, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a>me_at_u <span class="ot">&lt;-</span> <span class="fu">slice_min</span>(mep, <span class="fu">abs</span>(threshold_eur <span class="sc">-</span> u), <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a>st_low <span class="ot">&lt;-</span> <span class="fu">filter</span>(stability, threshold_eur <span class="sc">&gt;=</span> <span class="dv">25000</span>, threshold_eur <span class="sc">&lt;=</span> <span class="dv">55000</span>)</span>
+<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a>st_peak <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(stability, xi, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a>st_last <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(stability, threshold_eur, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(me_at_u<span class="sc">$</span>mean_excess_eur <span class="sc">&lt;</span> me_peak<span class="sc">$</span>mean_excess_eur,</span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(st_low<span class="sc">$</span>xi <span class="sc">&lt;</span> <span class="dv">0</span>), st_peak<span class="sc">$</span>threshold_eur <span class="sc">&gt;</span> u <span class="sc">-</span> <span class="dv">5000</span>, st_last<span class="sc">$</span>xi <span class="sc">&lt;</span> st_peak<span class="sc">$</span>xi)</span>
+<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a>sensitivity <span class="sc">|&gt;</span></span>
-<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">level =</span> <span class="fu">level_label</span>(confidence_level)) <span class="sc">|&gt;</span></span>
-<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>confidence_level) <span class="sc">|&gt;</span></span>
-<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> level, <span class="at">values_from =</span> <span class="fu">c</span>(VaR, ES), <span class="at">names_vary =</span> <span class="st">"slowest"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
-<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a>    <span class="at">Threshold =</span> <span class="fu">eur</span>(threshold_eur), <span class="at">Exceedances =</span> n_exceedances,</span>
-<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">ξ (95% CI)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste0</span>(<span class="fu">num2</span>(xi), <span class="st">" ("</span>, <span class="fu">num2</span>(xi_lo), <span class="st">" to "</span>, <span class="fu">num2</span>(xi_hi), <span class="st">")"</span>),</span>
-<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">σ</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur</span>(sigma),</span>
-<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">VaR 99%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">VaR_99%</span><span class="st">`</span>), <span class="st">`</span><span class="at">ES 99%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">ES_99%</span><span class="st">`</span>),</span>
-<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">VaR 99.9%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">VaR_99.9%</span><span class="st">`</span>), <span class="st">`</span><span class="at">ES 99.9%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">ES_99.9%</span><span class="st">`</span>),</span>
-<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">VaR 99.95%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">VaR_99.95%</span><span class="st">`</span>), <span class="st">`</span><span class="at">ES 99.95%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">ES_99.95%</span><span class="st">`</span>)</span>
-<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
-<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a>sens999 <span class="ot">&lt;-</span> <span class="fu">filter</span>(sensitivity, confidence_level <span class="sc">==</span> <span class="fl">0.999</span>)</span>
-<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-mep-stability</span></span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Mean Excess Plot and Shape Parameter Stability"</span></span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"output/mep_stability_panel.png"</span>)</span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>**How to read the plot.** Each point tries a different threshold. On the left, the vertical axis is the average amount by which losses exceed that threshold. On the right, it is the fitted tail shape ξ, where higher values mean very large losses are more likely. Shading shows 95% uncertainty, and the dashed line marks the chosen threshold.</span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a>**What the plot tells you.** Neither picture gives a clean answer. The average excess falls from <span class="in">`r eur_k(me_peak$mean_excess_eur)`</span> to <span class="in">`r eur_k(me_at_u$mean_excess_eur)`</span> as the threshold approaches <span class="in">`r eur_k(u)`</span>, then rises again. The shape is below zero around <span class="in">`r eur_k(min(st_low$threshold_eur))`</span>–<span class="in">`r eur_k(max(st_low$threshold_eur))`</span>, peaks at <span class="in">`r num2(st_peak$xi)`</span> and then eases. A stable, flat stretch would have made the choice easy; there is none.</span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a>The threshold of <span class="in">`r eur(u)`</span> is kept as the default, leaving <span class="in">`r n_u`</span> exceedances. It is a judgment, not a result. It also sits close to the <span class="in">`r eur_k(params$generator$tail_scale_eur)`</span> gross loss at which the generator's heavy-tailed component begins, something an analyst with real data would not know. The table shows what other reasonable choices would give.</span>
+<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-threshold-sensitivity</span></span>
+<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "GPD Results by Threshold (single-loss VaR and ES)"</span></span>
 <span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a>Across these thresholds the 99.9% single-loss VaR ranges from <span class="in">`r eur_k(min(sens999$VaR))`</span> to <span class="in">`r eur_k(max(sens999$VaR))`</span>.</span>
+<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a>sensitivity <span class="sc">|&gt;</span></span>
+<span id="cb5-150"><a href="#cb5-150" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">level =</span> <span class="fu">level_label</span>(confidence_level)) <span class="sc">|&gt;</span></span>
+<span id="cb5-151"><a href="#cb5-151" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>confidence_level) <span class="sc">|&gt;</span></span>
+<span id="cb5-152"><a href="#cb5-152" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> level, <span class="at">values_from =</span> <span class="fu">c</span>(VaR, ES), <span class="at">names_vary =</span> <span class="st">"slowest"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-153"><a href="#cb5-153" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb5-154"><a href="#cb5-154" aria-hidden="true" tabindex="-1"></a>    <span class="at">Threshold =</span> <span class="fu">eur</span>(threshold_eur), <span class="at">Exceedances =</span> n_exceedances,</span>
+<span id="cb5-155"><a href="#cb5-155" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">ξ (95% CI)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste0</span>(<span class="fu">num2</span>(xi), <span class="st">" ("</span>, <span class="fu">num2</span>(xi_lo), <span class="st">" to "</span>, <span class="fu">num2</span>(xi_hi), <span class="st">")"</span>),</span>
+<span id="cb5-156"><a href="#cb5-156" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">σ</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur</span>(sigma),</span>
+<span id="cb5-157"><a href="#cb5-157" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">VaR 99%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">VaR_99%</span><span class="st">`</span>), <span class="st">`</span><span class="at">ES 99%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">ES_99%</span><span class="st">`</span>),</span>
+<span id="cb5-158"><a href="#cb5-158" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">VaR 99.9%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">VaR_99.9%</span><span class="st">`</span>), <span class="st">`</span><span class="at">ES 99.9%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">ES_99.9%</span><span class="st">`</span>),</span>
+<span id="cb5-159"><a href="#cb5-159" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">VaR 99.95%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">VaR_99.95%</span><span class="st">`</span>), <span class="st">`</span><span class="at">ES 99.95%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">ES_99.95%</span><span class="st">`</span>)</span>
+<span id="cb5-160"><a href="#cb5-160" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb5-161"><a href="#cb5-161" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
+<span id="cb5-162"><a href="#cb5-162" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-163"><a href="#cb5-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-164"><a href="#cb5-164" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row repeats the tail analysis with a different threshold. Exceedances are the losses above it. ξ and σ describe the shape and spread of the fitted tail, with a 95% confidence interval (CI) for ξ. VaR columns give a single loss exceeded with a small probability; ES columns give the average loss beyond that point.</span>
+<span id="cb5-165"><a href="#cb5-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-166"><a href="#cb5-166" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** The threshold hardly matters at the 99% level, where VaR stays between <span class="in">`r eur_k(min(sens99$VaR))`</span> and <span class="in">`r eur_k(max(sens99$VaR))`</span>. It matters much more further out: 99.9% VaR ranges from <span class="in">`r eur_k(min(sens999$VaR))`</span> to <span class="in">`r eur_k(max(sens999$VaR))`</span>. A committee should therefore ask which threshold produced a tail figure and what the neighboring choices would have given.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

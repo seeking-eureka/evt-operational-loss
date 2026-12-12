@@ -37,6 +37,10 @@ repro_env_table(packages = c("tidyverse", "scales", "yaml"), extra = python_pins
   house_table()
 ```
 
+**How to read the table.** Each row is one piece of software behind these results, with its version. “Packages” says whether the R add-ons installed when the page was built match the list saved with the project. The rows starting “Python” are the versions the project requires for the scripts that generate the data.
+
+**What the table tells you.** Matching these versions gives the best chance of reproducing the same numbers. If yours differ, small differences may come from the software, not the analysis. The simulated and fitted tail figures are the ones most likely to shift, so compare those first after any upgrade.
+
 ## Pipeline {#pipeline}
 
 | Script | What it does | Main outputs |
@@ -52,7 +56,7 @@ The fitting functions are in `R/models.R`. Pages only read the results, through 
 
 ## Data {#data}
 
-The data are synthetic: a two-part mixture of routine log-normal losses and heavy-tailed Pareto losses, with settings in `params.yaml`. The checksums below identify the files used in this build. `sim_losses.csv.gz` is left out because it is rebuilt by script and not stored in the repository.
+The data are synthetic: a two-part mixture of routine log-normal losses and heavy-tailed Pareto losses, with settings in `params.yaml`. `sim_losses.csv.gz` is left out because it is rebuilt by script and not stored in the repository.
 
 ```{r data-checksums}
 #| echo: false
@@ -73,6 +77,10 @@ tibble(
   house_table()
 ```
 
+**How to read the table.** Each row is one data file, with its size in kilobytes. The MD5 column is a checksum: a short fingerprint computed from the file's exact contents, so changing even one character gives a completely different one. All these files are created by the project's own scripts, not downloaded.
+
+**What the table tells you.** Anyone rebuilding the project can compare their fingerprints with these. If all match, they are working from identical data and results. A mismatch shows exactly which file differs, which is the place to start looking before questioning any figure elsewhere on the site.
+
 ## Parameters and seeds {#parameters}
 
 All settings are in `params.yaml` and are assumptions about a fictional institution; none is calibrated to a real loss database. The register uses two seeded streams (one for the Pareto draws, one for everything else). The oracle, the bootstraps, the aggregate simulation and the sampling study each have their own seed.
@@ -89,7 +97,7 @@ cat("```yaml\n", paste(readLines("params.yaml"), collapse = "\n"), "\n```\n", se
 
 ## Tests {#tests}
 
-Core functions are covered by `testthat` tests in `tests/`. Run them with `make test`. The table shows the result of running them during this build.
+Core functions are covered by `testthat` tests in `tests/`. Run them with `make test`.
 
 ```{r tests}
 #| echo: false
@@ -103,6 +111,10 @@ test_res |>
   rename(`Test file` = file) |>
   house_table()
 ```
+
+**How to read the table.** Each row is one file of automated checks on the code. “Tests” counts groups of checks and “Expectations” the individual checks within them. The last three columns count those that failed, stopped with an error or were skipped. The results come from running the checks while this page was built.
+
+**What the table tells you.** All `r sum(test_res$nb)` checks ran, with `r sum(test_res$failed)` failures and `r sum(test_res$skipped)` skipped. A failure would have stopped the build. Passing shows that the core calculations behave as intended on test cases. It does not show that the models suit the data or that the conclusions are right.
 
 ## Known limitations {#limitations}
 
