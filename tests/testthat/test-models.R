@@ -1,3 +1,5 @@
+library(testthat)
+
 root <- normalizePath("../..")
 source(file.path(root, "R/models.R"))
 
