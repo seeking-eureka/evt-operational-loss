@@ -1,514 +1,373 @@
 # ==============================================================================
 # compute_evt.R
 # ------------------------------------------------------------------------------
-# Fits a Generalized Pareto Distribution (GPD) to operational loss exceedances
-# via the Peaks-Over-Threshold (POT) method, cross-checks against a GEV fit to
-# annual block maxima, fits a log-normal benchmark, and produces capital
-# estimates (VaR / Expected Shortfall) at 99%, 99.9%, and 99.95% under all
-# three approaches.
+# All model fitting on the loss register. index.qmd only reads the CSVs and PNGs
+# written here (and by oracle_truth.py and sampling_study.R).
 #
-# Reads  : data/loss_register.csv, data/threshold_diagnostics.csv
-# Writes : data/gpd_fit.csv, data/capital_comparison.csv,
-#          output/evt_diagnostic_panel.png, output/mep_stability_panel.png
-#
-# This script is the authoritative source for all EVT estimates in index.qmd.
-# index.qmd performs NO in-chunk model fitting — it reads the CSVs this script
-# produces. Run this script standalone and inspect console output before
-# rendering the document.
+# Reads  : params.yaml, data/loss_register.csv, data/threshold_diagnostics.csv,
+#          data/oracle_truth.csv
+# Writes : data/{gpd_fit,lognormal_fits,capital_comparison,exceedance_rates,
+#          threshold_sensitivity,stability_results,gof_tests,qq_pp_data,
+#          return_level_data,aggregate_capital}.csv
+#          output/{evt_diagnostic_panel,mep_stability_panel}.png
 #
 # Author : Patrick Lefler
-# Project: The Tail You Cannot Fit — EVT for Operational Loss Capital Estimation
+# Project: The Tail You Cannot Fit
 # ==============================================================================
+
+if (!file.exists("_quarto.yml") || !file.exists("params.yaml")) {
+  stop("Run this script from the repository root (the folder holding params.yaml).")
+}
 
 suppressMessages({
   library(tidyverse)
-  library(evd)
-  library(POT)
-  library(fitdistrplus)
   library(scales)
   library(patchwork)
 })
+source("R/models.R")
+source("scripts/brand.R")
 
-cat(strrep("=", 70), "\n")
-cat("COMPUTE_EVT.R — STARTING\n")
-cat(strrep("=", 70), "\n\n")
-
-# ------------------------------------------------------------------------------
-# 0. Brand palette (for PNG diagnostic plots — kept consistent with index.qmd)
-# ------------------------------------------------------------------------------
-brand_primary   <- "#1A1A2E"
-brand_secondary <- "#16213E"
-brand_accent    <- "#0F3460"
-brand_highlight <- "#E94560"
-brand_surface   <- "#F5F5F5"
-brand_text      <- "#1A1A2E"
-
-theme_evt <- function() {
-  theme_minimal(base_size = 12) +
-    theme(
-      panel.grid.minor = element_blank(),
-      panel.grid.major = element_line(color = brand_surface, linewidth = 0.3),
-      plot.title       = element_text(color = brand_text, face = "bold", size = 13),
-      plot.subtitle    = element_text(color = brand_text, size = 10),
-      axis.title       = element_text(color = brand_text),
-      axis.text        = element_text(color = brand_text),
-      strip.text       = element_text(color = brand_text, face = "bold"),
-      legend.position  = "bottom"
-    )
-}
-
-dir.create("data",   showWarnings = FALSE)
+params <- yaml::read_yaml("params.yaml")
+a <- params$analysis
+agg <- params$aggregate
+levels_p <- a$confidence_levels
+u <- a$threshold_eur
+# YAML returns a list when a sequence mixes integers and decimals
+return_periods <- unlist(a$return_periods_years)
 dir.create("output", showWarnings = FALSE)
 
-# ------------------------------------------------------------------------------
-# 1. Load data
-# ------------------------------------------------------------------------------
-cat("--- 1. Loading data ---\n")
+register <- read_csv("data/loss_register.csv", show_col_types = FALSE)
+mep <- read_csv("data/threshold_diagnostics.csv", show_col_types = FALSE)
+oracle <- read_csv("data/oracle_truth.csv", show_col_types = FALSE)
 
-loss_register <- read_csv("data/loss_register.csv", show_col_types = FALSE) %>%
-  mutate(event_date = as.Date(event_date))
+x <- register$net_loss_eur
+stopifnot(length(x) > 0, !anyNA(x), all(x > 0))
+n <- length(x)
+y <- x[x > u] - u
+n_u <- length(y)
+zeta <- n_u / n
+lambda <- n / params$generator$n_years   # loss events per year
 
-threshold_diagnostics <- read_csv("data/threshold_diagnostics.csv", show_col_types = FALSE)
+# 1. GPD fit -------------------------------------------------------------------
+gpd <- fit_gpd(y)
+gpd_std <- gpd_se(gpd, y)
+cat(sprintf("GPD u=%g Nu=%d xi=%.4f (SE %.4f) sigma=%.2f (SE %.2f)\n",
+            u, n_u, gpd["xi"], gpd_std["xi"], gpd["sigma"], gpd_std["sigma"]))
 
-cat("loss_register rows           :", nrow(loss_register), "\n")
-cat("threshold_diagnostics rows   :", nrow(threshold_diagnostics), "\n")
-cat("Date range                   :", as.character(min(loss_register$event_date)),
-    "to", as.character(max(loss_register$event_date)), "\n\n")
+write_csv(tibble(
+  parameter = c("shape_xi", "scale_sigma", "threshold_eur", "n_exceedances", "n_total",
+                "events_per_year", "tail_component_exceedances", "sample_max_eur"),
+  estimate = c(gpd[["xi"]], gpd[["sigma"]], u, n_u, n, lambda,
+               sum(register$component == "tail" & x > u), max(x)),
+  std_error = c(gpd_std[["xi"]], gpd_std[["sigma"]], rep(NA, 6))
+), "data/gpd_fit.csv")
 
-net_losses <- loss_register$net_loss_eur
+# 2. Log-normal fits -----------------------------------------------------------
+ln_full <- fit_ln(x)
+ln_trunc <- fit_ln_trunc(x, u)
+ln_naive <- fit_ln(x[x <= u])
+stopifnot(attr(ln_trunc, "converged"))
+ln_fits <- list("LN-full" = ln_full, "LN-trunc" = ln_trunc, "LN-naive" = ln_naive)
 
-stopifnot(
-  "loss register is empty"                = nrow(loss_register) > 0,
-  "net_loss_eur contains non-positive values" = all(net_losses > 0),
-  "net_loss_eur contains NA"               = !any(is.na(net_losses))
-)
+write_csv(tibble(
+  model = names(ln_fits),
+  meanlog = map_dbl(ln_fits, 1),
+  sdlog = map_dbl(ln_fits, 2),
+  n_fitted = c(n, n - n_u, n - n_u)
+), "data/lognormal_fits.csv")
 
-# ------------------------------------------------------------------------------
-# 2. Threshold selection
-# ------------------------------------------------------------------------------
-# Decision: u = EUR 75,000, calibrated from threshold_diagnostics.csv
-# Rationale logged in INSTRUCTIONS.md: gives ~85 exceedances, sits just before
-# the exceedance-count reliability break observed at u = EUR 100,000.
-# Confirm programmatically rather than trusting the hardcoded value blindly.
+write_csv(tibble(
+  model = c("Observed", names(ln_fits), "True (generator)"),
+  p_exceed_u = c(zeta,
+                 map_dbl(ln_fits, \(f) plnorm(u, f[[1]], f[[2]], lower.tail = FALSE)),
+                 oracle$value[oracle$quantity == "p_exceed_u"])
+), "data/exceedance_rates.csv")
 
-cat("--- 2. Threshold selection ---\n")
+# 3. VaR and ES with intervals --------------------------------------------------
+q_lim <- c((1 - a$interval_level) / 2, 1 - (1 - a$interval_level) / 2)
 
-SELECTED_THRESHOLD <- 75000
+measures <- function(fit_var, fit_es) c(map_dbl(levels_p, fit_var), map_dbl(levels_p, fit_es))
 
-n_exceed_at_threshold <- sum(net_losses > SELECTED_THRESHOLD)
-cat("Selected threshold (EUR)     :", comma(SELECTED_THRESHOLD), "\n")
-cat("Exceedances above threshold  :", n_exceed_at_threshold, "\n")
-
-if (n_exceed_at_threshold < 50) {
-  warning("Fewer than 50 exceedances above selected threshold — GPD estimates may be unstable.")
+# Percentile bootstrap: `resample` returns one vector of VaRs then ESs
+boot_table <- function(model, point, resample) {
+  draws <- replicate(a$bootstrap_reps, resample())
+  lim <- apply(draws, 1, quantile, probs = q_lim)
+  k <- length(levels_p)
+  tibble(
+    model = model, confidence_level = levels_p,
+    VaR = point[1:k], ES = point[k + 1:k],
+    VaR_lo = lim[1, 1:k], VaR_hi = lim[2, 1:k],
+    ES_lo = lim[1, k + 1:k], ES_hi = lim[2, k + 1:k]
+  )
 }
 
-# Confirm against the MEP data: mean excess should be in an upward-trending
-# region near this threshold (visual MEP linearity check is qualitative and
-# performed in the index.qmd figure; this is a sanity print only)
-mep_near_threshold <- threshold_diagnostics %>%
-  filter(threshold_eur >= SELECTED_THRESHOLD - 5000,
-         threshold_eur <= SELECTED_THRESHOLD + 5000)
-cat("Mean excess near threshold (sanity check):\n")
-print(mep_near_threshold %>% dplyr::select(threshold_eur, n_exceedances, mean_excess_eur))
-cat("\n")
+ln_measures <- function(f) measures(\(p) ln_var(p, f), \(p) ln_es(p, f))
 
-exceedances_raw  <- net_losses[net_losses > SELECTED_THRESHOLD]
-exceedances_over <- exceedances_raw - SELECTED_THRESHOLD   # Y = X - u, the GPD-distributed quantity
+set.seed(a$seed)
+cap_full <- boot_table("LN-full", ln_measures(ln_full),
+  function() ln_measures(fit_ln(rlnorm(n, ln_full[1], ln_full[2]))))
 
-# ------------------------------------------------------------------------------
-# 3. GPD fit via POT (evd::fpot)
-# ------------------------------------------------------------------------------
-cat("--- 3. GPD fit (evd::fpot) ---\n")
+r_below_u <- function(m, f) qlnorm(runif(m) * plnorm(u, f[[1]], f[[2]]), f[[1]], f[[2]])
 
-gpd_fit <- fpot(net_losses, threshold = SELECTED_THRESHOLD, model = "gpd", std.err = TRUE)
+cap_trunc <- boot_table("LN-trunc", ln_measures(ln_trunc),
+  function() ln_measures(fit_ln_trunc(r_below_u(n - n_u, ln_trunc), u)))
 
-print(gpd_fit)
-cat("\n")
+cap_naive <- boot_table("LN-naive", ln_measures(ln_naive),
+  function() ln_measures(fit_ln(r_below_u(n - n_u, ln_trunc))))
 
-xi_hat    <- gpd_fit$estimate["shape"]
-sigma_hat <- gpd_fit$estimate["scale"]
-xi_se     <- gpd_fit$std.err["shape"]
-sigma_se  <- gpd_fit$std.err["scale"]
+hist_measures <- function(z) measures(\(p) hist_var(z, p), \(p) hist_es(z, p))
+cap_hist <- boot_table("Historical simulation", hist_measures(x),
+  function() hist_measures(sample(x, replace = TRUE)))
 
-cat("Shape (xi)   estimate / SE   :", round(xi_hat, 4), "/", round(xi_se, 4), "\n")
-cat("Scale (sigma) estimate / SE  :", round(sigma_hat, 4), "/", round(sigma_se, 4), "\n\n")
-
-if (xi_hat <= 0) {
-  warning("Fitted shape parameter xi <= 0 — tail is NOT heavy-tailed under this fit. ",
-          "This contradicts the project's central thesis. Review threshold or data generator.")
-} else {
-  cat("xi > 0 confirmed: tail exhibits polynomial (heavy-tail) decay — Frechet domain.\n\n")
-}
-
-# ------------------------------------------------------------------------------
-# 4. GPD quantile (VaR) and Expected Shortfall functions
-# ------------------------------------------------------------------------------
-# Standard POT VaR formula (Coles, 2001):
-#   VaR_p = u + (sigma/xi) * [ ((n/Nu) * (1-p))^(-xi) - 1 ]
-# where n = total observations, Nu = number of exceedances above u
-#
-# Expected Shortfall (for xi < 1):
-#   ES_p = VaR_p / (1 - xi)  +  (sigma - xi*u) / (1 - xi)
-# Equivalently: ES_p = (VaR_p + sigma - xi*u) / (1 - xi)
-
-n_total <- length(net_losses)
-n_u     <- n_exceed_at_threshold
-
-gpd_var <- function(p, u, sigma, xi, n, nu) {
-  u + (sigma / xi) * ( ((n / nu) * (1 - p))^(-xi) - 1 )
-}
-
-gpd_es <- function(var_p, u, sigma, xi) {
-  (var_p + sigma - xi * u) / (1 - xi)
-}
-
-confidence_levels <- c(0.99, 0.999, 0.9995)
-
-gpd_estimates <- tibble(
-  confidence_level = confidence_levels,
-  VaR_gpd = map_dbl(confidence_levels, ~ gpd_var(.x, SELECTED_THRESHOLD, sigma_hat, xi_hat, n_total, n_u)),
-) %>%
-  mutate(ES_gpd = map_dbl(VaR_gpd, ~ gpd_es(.x, SELECTED_THRESHOLD, sigma_hat, xi_hat)))
-
-cat("--- 4. GPD-derived VaR / ES ---\n")
-print(gpd_estimates)
-cat("\n")
-
-# ------------------------------------------------------------------------------
-# 5. GEV cross-check on annual block maxima
-# ------------------------------------------------------------------------------
-cat("--- 5. GEV block maxima cross-check ---\n")
-
-annual_maxima <- loss_register %>%
-  mutate(year = lubridate::year(event_date)) %>%
-  group_by(year) %>%
-  summarise(annual_max_eur = max(net_loss_eur), .groups = "drop")
-
-cat("Annual maxima:\n")
-print(annual_maxima)
-cat("\n")
-
-n_years <- nrow(annual_maxima)
-
-if (n_years < 5) {
-  cat("NOTE: Fewer than 5 annual maxima available — GEV fit will have wide standard errors.\n")
-  cat("This is an expected limitation with only", n_years, "years of data and is flagged in-text.\n\n")
-}
-
-gev_fit_result <- tryCatch({
-  fgev(annual_maxima$annual_max_eur, std.err = TRUE)
-}, error = function(e) {
-  cat("GEV fit failed:", conditionMessage(e), "\n")
-  NULL
+cap_gpd <- map_dfr(levels_p, function(p) {
+  v <- gpd_profile_ci(y, u, zeta, p, "VaR", a$interval_level)
+  e <- gpd_profile_ci(y, u, zeta, p, "ES", a$interval_level)
+  tibble(model = "GPD", confidence_level = p,
+         VaR = v[["estimate"]], ES = e[["estimate"]],
+         VaR_lo = v[["lo"]], VaR_hi = v[["hi"]],
+         ES_lo = e[["lo"]], ES_hi = e[["hi"]])
 })
 
-gev_available <- !is.null(gev_fit_result)
+fitted_cap <- bind_rows(cap_gpd, cap_full, cap_trunc, cap_naive, cap_hist)
+stopifnot("a confidence interval is missing" = !anyNA(fitted_cap))
 
-if (gev_available) {
-  print(gev_fit_result)
-  gev_shape <- gev_fit_result$estimate["shape"]
-  gev_loc   <- gev_fit_result$estimate["loc"]
-  gev_scale <- gev_fit_result$estimate["scale"]
-  cat("\nGEV shape estimate:", round(gev_shape, 4),
-      "(POT GPD shape was:", round(xi_hat, 4), ")\n")
-  cat("Same-sign check    :", ifelse(sign(gev_shape) == sign(xi_hat),
-                                       "CONSISTENT (both indicate same tail domain)",
-                                       "INCONSISTENT — flag for review"), "\n\n")
-} else {
-  gev_shape <- NA_real_
-  gev_loc   <- NA_real_
-  gev_scale <- NA_real_
-  cat("GEV cross-check unavailable; proceeding with POT/GPD as primary method only.\n\n")
-}
+truth <- oracle |>
+  filter(quantity %in% c("VaR", "ES")) |>
+  pivot_wider(names_from = quantity, values_from = value) |>
+  mutate(model = "True (generator)")
 
-# ------------------------------------------------------------------------------
-# 6. Log-normal benchmark fit (fitdistrplus)
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# 6. Log-normal benchmark fit (fitdistrplus)
-# ------------------------------------------------------------------------------
-# DECISION (logged in INSTRUCTIONS.md): fit log-normal to losses BELOW the
-# selected POT threshold (EUR 75,000) only, not the full register.
-#
-# Rationale: a log-normal MLE fit to the FULL register (bulk + tail mixed)
-# is structurally mis-specified -- it tries to accommodate genuinely
-# heavy-tailed events within a thin-tailed family, which inflates sdlog and
-# can produce a log-normal tail that overshoots even the GPD estimate. That
-# is a real but different failure mode than the one this document is built
-# to demonstrate.
-#
-# Fitting log-normal only to sub-threshold losses mirrors what a risk
-# practitioner without an EVT framework would plausibly do: model the
-# "normal" loss experience with a conventional distribution, with no
-# explicit view on tail behavior above it. This is not circular reasoning
-# using the GPD threshold to rig the comparison -- EUR 75,000 was selected
-# from the MEP/stability diagnostics in Section 2, independent of the
-# log-normal fit, and is the same boundary a practitioner would reasonably
-# treat as "where the bulk model stops being credible."
-cat("--- 6. Log-normal benchmark fit ---\n")
+capital <- bind_rows(fitted_cap, truth) |>
+  left_join(truth |> select(confidence_level, VaR_true = VaR, ES_true = ES),
+            join_by(confidence_level)) |>
+  mutate(VaR_err = VaR / VaR_true - 1, ES_err = ES / ES_true - 1) |>
+  select(model, confidence_level, VaR, ES, VaR_lo, VaR_hi, ES_lo, ES_hi, VaR_err, ES_err)
 
-sub_threshold_losses <- net_losses[net_losses <= SELECTED_THRESHOLD]
-cat("Fitting log-normal to sub-threshold losses only (<= EUR",
-    comma(SELECTED_THRESHOLD), ")\n")
-cat("Sub-threshold n           :", length(sub_threshold_losses),
-    "of", n_total, "total events\n\n")
+write_csv(capital, "data/capital_comparison.csv")
+cat("\nSingle-event severity quantiles (ordering is reported, not assumed):\n")
+capital |>
+  arrange(confidence_level, desc(VaR)) |>
+  select(confidence_level, model, VaR, VaR_lo, VaR_hi, ES, ES_lo, ES_hi) |>
+  print(n = Inf, width = Inf)
 
-lognorm_fit <- fitdist(sub_threshold_losses, "lnorm")
-print(summary(lognorm_fit))
-
-ln_mu    <- lognorm_fit$estimate["meanlog"]
-ln_sigma <- lognorm_fit$estimate["sdlog"]
-
-lognorm_var <- function(p, mu, sigma) qlnorm(p, mu, sigma)
-lognorm_es  <- function(p, mu, sigma) {
-  # Closed-form ES for log-normal:
-  # ES_p = exp(mu + sigma^2/2) * Phi(sigma - Phi^-1(p)) / (1 - p)
-  z <- qnorm(p)
-  exp(mu + sigma^2 / 2) * pnorm(sigma - z) / (1 - p)
-}
-
-lognorm_estimates <- tibble(
-  confidence_level = confidence_levels,
-  VaR_lognorm = map_dbl(confidence_levels, ~ lognorm_var(.x, ln_mu, ln_sigma)),
-  ES_lognorm  = map_dbl(confidence_levels, ~ lognorm_es(.x, ln_mu, ln_sigma))
-)
-
-cat("\nLog-normal VaR / ES (fit to sub-threshold losses):\n")
-print(lognorm_estimates)
-cat("\n")
-
-# Sanity check: the whole premise of this section requires that extrapolating
-# a sub-threshold log-normal fit to 99.9%/99.95% UNDERSTATES the true tail
-# risk relative to GPD. Confirm this holds; if not, flag loudly rather than
-# silently presenting a finding that contradicts the document's thesis.
-sanity_check <- gpd_estimates$VaR_gpd > lognorm_estimates$VaR_lognorm
-cat("GPD VaR > log-normal VaR at each confidence level:", paste(sanity_check, collapse = ", "), "\n")
-if (!all(sanity_check)) {
-  warning("GPD VaR does NOT exceed log-normal VaR at all confidence levels. ",
-          "Review the sub-threshold fit before writing document prose around this comparison.")
-}
-cat("\n")
-
-# ------------------------------------------------------------------------------
-# 7. Historical simulation (empirical quantiles)
-# ------------------------------------------------------------------------------
-cat("--- 7. Historical simulation ---\n")
-
-histsim_estimates <- tibble(
-  confidence_level = confidence_levels,
-  VaR_histsim = map_dbl(confidence_levels, ~ quantile(net_losses, probs = .x, type = 7)),
-) %>%
-  mutate(
-    ES_histsim = map_dbl(confidence_levels, function(p) {
-      var_p <- quantile(net_losses, probs = p, type = 7)
-      tail_obs <- net_losses[net_losses >= var_p]
-      mean(tail_obs)
-    })
+# 4. Threshold sensitivity ------------------------------------------------------
+sensitivity <- map_dfr(a$threshold_grid, function(th) {
+  yy <- x[x > th] - th
+  f <- fit_gpd(yy)
+  se <- gpd_se(f, yy)
+  z <- length(yy) / n
+  tibble(
+    threshold_eur = th, n_exceedances = length(yy),
+    xi = f[["xi"]], xi_lo = f[["xi"]] - qnorm(q_lim[2]) * se[["xi"]],
+    xi_hi = f[["xi"]] + qnorm(q_lim[2]) * se[["xi"]], sigma = f[["sigma"]],
+    confidence_level = levels_p,
+    VaR = map_dbl(levels_p, \(p) gpd_var(p, th, f[["sigma"]], f[["xi"]], z)),
+    ES = map_dbl(levels_p, \(p) gpd_es(p, th, f[["sigma"]], f[["xi"]], z))
   )
+})
+write_csv(sensitivity, "data/threshold_sensitivity.csv")
 
-cat("Historical simulation VaR / ES:\n")
-print(histsim_estimates)
-cat("\nNOTE: at p=0.999 and p=0.9995 with n =", n_total,
-    "observations, the empirical quantile collapses toward the sample maximum.\n")
-cat("This is flagged in-text as the structural limitation of historical simulation\n")
-cat("at extreme quantiles relative to sample size.\n\n")
+stability <- map_dfr(mep$threshold_eur[mep$n_exceedances >= 30 & mep$n_exceedances <= 200], function(th) {
+  yy <- x[x > th] - th
+  f <- fit_gpd(yy)
+  tibble(threshold_eur = th, n_exceedances = length(yy),
+         xi = f[["xi"]], xi_se = gpd_se(f, yy)[["xi"]])
+})
+write_csv(stability, "data/stability_results.csv")
 
-# ------------------------------------------------------------------------------
-# 8. Assemble capital comparison table
-# ------------------------------------------------------------------------------
-cat("--- 8. Capital comparison ---\n")
+# 5. Goodness of fit, with parametric-bootstrap p-values and envelopes ----------
+pos <- (seq_len(n_u) - 0.5) / n_u
+z_obs <- gpd_cdf(sort(y), gpd["sigma"], gpd["xi"])
 
-capital_comparison <- gpd_estimates %>%
-  left_join(lognorm_estimates, by = "confidence_level") %>%
-  left_join(histsim_estimates, by = "confidence_level") %>%
-  mutate(
-    gap_var_eur     = VaR_gpd - VaR_lognorm,
-    gap_var_pct     = gap_var_eur / VaR_lognorm,
-    gap_es_eur      = ES_gpd - ES_lognorm,
-    gap_es_pct      = gap_es_eur / ES_lognorm
-  ) %>%
-  dplyr::select(
-    confidence_level,
-    VaR_gpd, VaR_lognorm, VaR_histsim, gap_var_eur, gap_var_pct,
-    ES_gpd, ES_lognorm, ES_histsim, gap_es_eur, gap_es_pct
+set.seed(a$seed + 1)
+boot <- replicate(a$gof_reps, {
+  sim <- sort(gpd_q(runif(n_u), gpd[["sigma"]], gpd[["xi"]]))
+  f <- fit_gpd(sim)
+  z <- gpd_cdf(sim, f[["sigma"]], f[["xi"]])
+  list(ad = ad_stat(z), cvm = cvm_stat(z), q = sim, p = z)
+}, simplify = FALSE)
+
+gof <- tibble(
+  test = c("Anderson-Darling", "Cramer-von Mises"),
+  statistic = c(ad_stat(z_obs), cvm_stat(z_obs)),
+  reps = a$gof_reps
+) |>
+  mutate(p_value = c(
+    (1 + sum(map_dbl(boot, "ad") >= statistic[1])) / (1 + a$gof_reps),
+    (1 + sum(map_dbl(boot, "cvm") >= statistic[2])) / (1 + a$gof_reps)
+  ))
+write_csv(gof, "data/gof_tests.csv")
+print(gof)
+
+envelope <- function(name) apply(do.call(cbind, map(boot, name)), 1, quantile, probs = q_lim)
+q_env <- envelope("q")
+p_env <- envelope("p")
+
+qq_pp <- tibble(
+  rank = seq_len(n_u),
+  empirical_exceedance_eur = sort(y),
+  model_quantile_eur = gpd_q(pos, gpd["sigma"], gpd["xi"]),
+  quantile_lo = q_env[1, ], quantile_hi = q_env[2, ],
+  empirical_prob = pos,
+  model_prob = z_obs,
+  # envelope for the empirical probability axis
+  prob_lo = qbeta(q_lim[1], seq_len(n_u), n_u:1),
+  prob_hi = qbeta(q_lim[2], seq_len(n_u), n_u:1)
+)
+write_csv(qq_pp, "data/qq_pp_data.csv")
+
+# 6. Return levels, in years ----------------------------------------------------
+return_levels <- map_dfr(return_periods, function(t_years) {
+  p <- 1 - 1 / (lambda * t_years)
+  ci <- gpd_profile_ci(y, u, zeta, p, "VaR", a$interval_level)
+  tibble(return_period_years = t_years, return_level_eur = ci[["estimate"]],
+         lo = ci[["lo"]], hi = ci[["hi"]])
+})
+stopifnot(!anyNA(return_levels))
+write_csv(return_levels, "data/return_level_data.csv")
+
+# 7. Annual aggregate loss ------------------------------------------------------
+# Spliced severity: with probability zeta a GPD exceedance above u, otherwise a
+# resampled observed loss at or below u.
+body <- x[x <= u]
+r_spliced <- function(m, f, z, body) {
+  tail <- runif(m) < z
+  out <- numeric(m)
+  out[!tail] <- body[sample.int(length(body), sum(!tail), replace = TRUE)]
+  out[tail] <- u + gpd_q(runif(sum(tail)), f[["sigma"]], f[["xi"]])
+  out
+}
+
+simulate_aggregate <- function(r_severity, rate, years) {
+  totals <- numeric(years)
+  for (start in seq(1, years, by = 10000)) {
+    idx <- start:min(start + 9999, years)
+    k <- rpois(length(idx), rate)
+    sums <- rowsum(r_severity(sum(k)), rep(seq_along(k), k), reorder = FALSE)
+    totals[idx][k > 0] <- sums[, 1]
+  }
+  var <- unname(quantile(totals, agg$level))
+  c(mean = mean(totals), VaR = var, ES = mean(totals[totals >= var]))
+}
+
+severities <- list(
+  "Spliced GPD" = function(m) r_spliced(m, gpd, zeta, body),
+  "LN-full" = function(m) rlnorm(m, ln_full[1], ln_full[2]),
+  "LN-trunc" = function(m) rlnorm(m, ln_trunc[1], ln_trunc[2])
+)
+single_loss_p <- 1 - (1 - agg$level) / lambda
+sla <- c(gpd_var(single_loss_p, u, gpd[["sigma"]], gpd[["xi"]], zeta),
+         ln_var(single_loss_p, ln_full), ln_var(single_loss_p, ln_trunc))
+
+set.seed(agg$seed)
+point <- map(severities, \(r) simulate_aggregate(r, lambda, agg$years))
+
+# Parameter uncertainty: refit on bootstrap data, then re-simulate. Includes
+# uncertainty about the annual event rate and a small amount of simulation noise.
+boot_agg <- replicate(agg$bootstrap_reps, {
+  xb <- sample(x, replace = TRUE)
+  yb <- xb[xb > u] - u
+  fb <- fit_gpd(yb)
+  body_b <- xb[xb <= u]
+  full_b <- fit_ln(xb)
+  trunc_b <- fit_ln_trunc(xb, u)
+  rate_b <- rpois(1, n) / params$generator$n_years
+  years <- agg$bootstrap_years
+  out <- c(
+    simulate_aggregate(function(m) r_spliced(m, fb, length(yb) / n, body_b), rate_b, years)[["VaR"]],
+    simulate_aggregate(function(m) rlnorm(m, full_b[1], full_b[2]), rate_b, years)[["VaR"]],
+    simulate_aggregate(function(m) rlnorm(m, trunc_b[1], trunc_b[2]), rate_b, years)[["VaR"]]
   )
+  out
+})
+agg_lim <- apply(boot_agg, 1, quantile, probs = q_lim)
 
-print(capital_comparison)
-cat("\n")
+aggregate_table <- tibble(
+  model = names(severities),
+  confidence_level = agg$level,
+  mean_annual_loss = map_dbl(point, "mean"),
+  VaR = map_dbl(point, "VaR"), VaR_lo = agg_lim[1, ], VaR_hi = agg_lim[2, ],
+  ES = map_dbl(point, "ES"),
+  single_loss_approx = sla,
+  # add the expected size of all the other losses in the year
+  single_loss_mean_corrected = sla + map_dbl(point, "mean") * (lambda - 1) / lambda
+) |>
+  bind_rows(tibble(
+    model = "True (generator)", confidence_level = agg$level,
+    mean_annual_loss = oracle$value[oracle$quantity == "aggregate_mean"],
+    VaR = oracle$value[oracle$quantity == "aggregate_VaR"],
+    ES = oracle$value[oracle$quantity == "aggregate_ES"]
+  ))
+write_csv(aggregate_table, "data/aggregate_capital.csv")
+print(aggregate_table, width = Inf)
 
-# ------------------------------------------------------------------------------
-# 9. Assemble gpd_fit.csv (parameters + diagnostic data needed by index.qmd)
-# ------------------------------------------------------------------------------
-cat("--- 9. Assembling gpd_fit.csv ---\n")
+# 8. Figures --------------------------------------------------------------------
+eur_k <- label_currency(prefix = "€", scale = 1e-3, suffix = "k", accuracy = 1)
+identity_line <- geom_abline(slope = 1, intercept = 0, color = brand$ink, linetype = "dashed")
 
-# 9a. Parameter summary rows
-param_summary <- tibble(
-  parameter = c("shape_xi", "scale_sigma", "threshold_eur", "n_exceedances",
-                "n_total", "gev_shape_xi", "gev_n_years"),
-  estimate  = c(xi_hat, sigma_hat, SELECTED_THRESHOLD, n_u,
-                n_total, gev_shape, n_years),
-  std_error = c(xi_se, sigma_se, NA, NA, NA, ifelse(gev_available, gev_fit_result$std.err["shape"], NA), NA)
-)
+p_prob <- ggplot(qq_pp, aes(model_prob, empirical_prob)) +
+  geom_ribbon(aes(x = empirical_prob, ymin = prob_lo, ymax = prob_hi), fill = brand$fill) +
+  identity_line +
+  geom_point(color = brand$accent, size = 1.4) +
+  labs(title = "Probability plot", x = "Fitted GPD", y = "Empirical") +
+  theme_brand()
 
-# 9b. Empirical exceedance data for QQ-plot / probability plot reconstruction in ggplot2
-# Sorted exceedances over threshold with their empirical and GPD-fitted quantiles
-sorted_exceed <- sort(exceedances_over)
-m <- length(sorted_exceed)
-empirical_p <- (seq_len(m) - 0.5) / m   # plotting positions
+p_quant <- ggplot(qq_pp, aes(model_quantile_eur, empirical_exceedance_eur)) +
+  geom_ribbon(aes(ymin = quantile_lo, ymax = quantile_hi), fill = brand$fill) +
+  identity_line +
+  geom_point(color = brand$accent, size = 1.4) +
+  scale_x_continuous(labels = eur_k) +
+  scale_y_continuous(labels = eur_k) +
+  labs(title = "Quantile plot (excess over threshold)", x = "Fitted GPD", y = "Empirical") +
+  theme_brand()
 
-# GPD theoretical quantile function: Q(p) = (sigma/xi) * ((1-p)^(-xi) - 1)
-gpd_quantile_fn <- function(p, sigma, xi) (sigma / xi) * ((1 - p)^(-xi) - 1)
-gpd_theoretical_q <- gpd_quantile_fn(empirical_p, sigma_hat, xi_hat)
+p_return <- ggplot(return_levels, aes(return_period_years, return_level_eur)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = brand$fill) +
+  geom_line(color = brand$accent, linewidth = 0.8) +
+  geom_point(color = brand$ink, size = 1.6) +
+  scale_x_log10(breaks = return_periods, labels = return_periods) +
+  scale_y_continuous(labels = eur_k) +
+  labs(title = "Single-loss return level", x = "Return period (years, log scale)", y = NULL) +
+  theme_brand()
 
-# GPD CDF function for probability plot: F(y) = 1 - (1 + xi*y/sigma)^(-1/xi)
-gpd_cdf_fn <- function(y, sigma, xi) 1 - (1 + xi * y / sigma)^(-1 / xi)
-gpd_theoretical_p <- gpd_cdf_fn(sorted_exceed, sigma_hat, xi_hat)
-
-qq_pp_data <- tibble(
-  rank               = seq_len(m),
-  empirical_exceedance_eur = sorted_exceed,
-  empirical_prob     = empirical_p,
-  gpd_theoretical_quantile_eur = gpd_theoretical_q,
-  gpd_theoretical_prob = gpd_theoretical_p
-)
-
-# 9c. Return level data (for return level plot)
-# Return level at return period T (in units of "events"): for GPD POT,
-# typically expressed in terms of exceedance probability -> return level curve
-return_periods <- c(2, 5, 10, 25, 50, 100, 200, 500, 1000)
-# Probability of non-exceedance corresponding to each return period, scaled by
-# the rate of exceedance (n_u / n_total) per observation
-exceedance_rate <- n_u / n_total
-return_level_data <- tibble(
-  return_period_events = return_periods,
-  return_level_eur = map_dbl(return_periods, function(T) {
-    p_exceed <- 1 / (T * exceedance_rate)
-    if (p_exceed >= 1) return(NA_real_)
-    SELECTED_THRESHOLD + gpd_quantile_fn(1 - p_exceed, sigma_hat, xi_hat)
-  })
-)
-
-cat("Return level estimates:\n")
-print(return_level_data)
-cat("\n")
-
-# ------------------------------------------------------------------------------
-# 10. Build diagnostic panel (2x2: probability, quantile, return level, density)
-# ------------------------------------------------------------------------------
-cat("--- 10. Building diagnostic panel PNG ---\n")
-
-p_prob <- ggplot(qq_pp_data, aes(x = empirical_prob, y = gpd_theoretical_prob)) +
-  geom_point(color = brand_accent, alpha = 0.6, size = 1.6) +
-  geom_abline(slope = 1, intercept = 0, color = brand_highlight, linetype = "dashed") +
-  labs(title = "Probability Plot", x = "Empirical", y = "GPD Fitted") +
-  theme_evt()
-
-p_quant <- ggplot(qq_pp_data, aes(x = gpd_theoretical_quantile_eur, y = empirical_exceedance_eur)) +
-  geom_point(color = brand_accent, alpha = 0.6, size = 1.6) +
-  geom_abline(slope = 1, intercept = 0, color = brand_highlight, linetype = "dashed") +
-  scale_x_continuous(labels = label_comma()) +
-  scale_y_continuous(labels = label_comma()) +
-  labs(title = "Quantile Plot (QQ)", x = "GPD Fitted (EUR)", y = "Empirical (EUR)") +
-  theme_evt()
-
-p_return <- ggplot(return_level_data %>% filter(!is.na(return_level_eur)),
-                    aes(x = return_period_events, y = return_level_eur)) +
-  geom_line(color = brand_accent, linewidth = 0.8) +
-  geom_point(color = brand_highlight, size = 1.8) +
-  scale_x_log10(labels = label_comma()) +
-  scale_y_continuous(labels = label_comma()) +
-  labs(title = "Return Level Plot", x = "Return Period (events, log scale)", y = "Return Level (EUR)") +
-  theme_evt()
-
-dens_x <- seq(0, max(sorted_exceed) * 1.05, length.out = 300)
-dens_gpd <- tibble(
-  x = dens_x,
-  density = (1 / sigma_hat) * (1 + xi_hat * dens_x / sigma_hat)^(-1 / xi_hat - 1)
-)
+dens <- tibble(x = seq(0, max(y) * 1.05, length.out = 300)) |>
+  mutate(density = (1 / gpd[["sigma"]]) *
+           (1 + gpd[["xi"]] * x / gpd[["sigma"]])^(-1 / gpd[["xi"]] - 1))
 
 p_density <- ggplot() +
-  geom_histogram(data = tibble(x = exceedances_over), aes(x = x, y = after_stat(density)),
-                 bins = 25, fill = brand_surface, color = brand_secondary, alpha = 0.7) +
-  geom_line(data = dens_gpd, aes(x = x, y = density), color = brand_highlight, linewidth = 1) +
-  scale_x_continuous(labels = label_comma()) +
-  labs(title = "Density: Exceedances vs. Fitted GPD", x = "Exceedance over threshold (EUR)", y = "Density") +
-  theme_evt()
+  geom_histogram(data = tibble(x = y), aes(x, after_stat(density)),
+                 bins = 25, fill = brand$fill, color = brand$muted) +
+  geom_line(data = dens, aes(x, density), color = brand$accent, linewidth = 1) +
+  scale_x_continuous(labels = eur_k) +
+  labs(title = "Exceedances and fitted density", x = "Excess over threshold", y = "Density") +
+  theme_brand()
 
-diagnostic_panel <- (p_prob | p_quant) / (p_return | p_density)
+ggsave("output/evt_diagnostic_panel.png", (p_prob | p_quant) / (p_return | p_density),
+       width = 10, height = 8, dpi = 300, bg = brand$white, device = ragg::agg_png)
 
-ggsave("output/evt_diagnostic_panel.png", plot = diagnostic_panel,
-       width = 10, height = 8, dpi = 300, bg = "white")
+vline <- geom_vline(xintercept = u, color = brand$ink, linetype = "dashed")
 
-cat("Saved: output/evt_diagnostic_panel.png\n\n")
+p_mep <- ggplot(mep, aes(threshold_eur, mean_excess_eur)) +
+  geom_ribbon(aes(ymin = ci_lower_eur, ymax = ci_upper_eur), fill = brand$fill) +
+  geom_line(color = brand$accent, linewidth = 0.8) +
+  geom_point(color = brand$accent, size = 1) +
+  vline +
+  scale_x_continuous(labels = eur_k) +
+  scale_y_continuous(labels = eur_k) +
+  labs(title = "Mean excess", x = "Threshold", y = "Mean excess") +
+  theme_brand()
 
-# ------------------------------------------------------------------------------
-# 11. Build MEP + stability panel
-# ------------------------------------------------------------------------------
-cat("--- 11. Building MEP + stability panel PNG ---\n")
+p_stability <- ggplot(stability, aes(threshold_eur, xi)) +
+  geom_ribbon(aes(ymin = xi - qnorm(q_lim[2]) * xi_se, ymax = xi + qnorm(q_lim[2]) * xi_se),
+              fill = brand$fill) +
+  geom_hline(yintercept = 0, color = brand$muted, linetype = "dotted") +
+  geom_line(color = brand$accent, linewidth = 0.8) +
+  geom_point(color = brand$accent, size = 1.4) +
+  vline +
+  scale_x_continuous(labels = eur_k) +
+  labs(title = "Shape parameter stability", x = "Threshold", y = "Shape ξ") +
+  theme_brand()
 
-p_mep <- ggplot(threshold_diagnostics, aes(x = threshold_eur, y = mean_excess_eur)) +
-  geom_ribbon(aes(ymin = ci_lower_eur, ymax = ci_upper_eur), fill = brand_surface, alpha = 0.6) +
-  geom_line(color = brand_accent, linewidth = 0.8) +
-  geom_vline(xintercept = SELECTED_THRESHOLD, color = brand_highlight, linetype = "dashed") +
-  scale_x_continuous(labels = label_comma()) +
-  scale_y_continuous(labels = label_comma()) +
-  labs(title = "Mean Excess Plot", x = "Threshold (EUR)", y = "Mean Excess (EUR)") +
-  theme_evt()
+ggsave("output/mep_stability_panel.png", p_mep | p_stability,
+       width = 10, height = 4.5, dpi = 300, bg = brand$white, device = ragg::agg_png)
 
-# Stability plot: refit GPD shape across a grid of thresholds
-stability_thresholds <- threshold_diagnostics %>%
-  filter(n_exceedances >= 30, n_exceedances <= 200) %>%
-  pull(threshold_eur)
-
-stability_results <- map_dfr(stability_thresholds, function(u) {
-  tryCatch({
-    fit <- fpot(net_losses, threshold = u, model = "gpd", std.err = TRUE)
-    tibble(
-      threshold_eur = u,
-      xi = fit$estimate["shape"],
-      xi_se = fit$std.err["shape"]
-    )
-  }, error = function(e) tibble(threshold_eur = u, xi = NA_real_, xi_se = NA_real_))
-}) %>%
-  filter(!is.na(xi))
-
-p_stability <- ggplot(stability_results, aes(x = threshold_eur, y = xi)) +
-  geom_ribbon(aes(ymin = xi - 1.96 * xi_se, ymax = xi + 1.96 * xi_se),
-              fill = brand_surface, alpha = 0.6) +
-  geom_line(color = brand_accent, linewidth = 0.8) +
-  geom_hline(yintercept = 0, color = brand_secondary, linetype = "dotted") +
-  geom_vline(xintercept = SELECTED_THRESHOLD, color = brand_highlight, linetype = "dashed") +
-  scale_x_continuous(labels = label_comma()) +
-  labs(title = "Shape Parameter Stability", x = "Threshold (EUR)", y = expression(xi)) +
-  theme_evt()
-
-mep_stability_panel <- p_mep | p_stability
-
-ggsave("output/mep_stability_panel.png", plot = mep_stability_panel,
-       width = 10, height = 4.5, dpi = 300, bg = "white")
-
-cat("Saved: output/mep_stability_panel.png\n\n")
-
-# ------------------------------------------------------------------------------
-# 12. Write final CSVs
-# ------------------------------------------------------------------------------
-cat("--- 12. Writing output CSVs ---\n")
-
-write_csv(param_summary, "data/gpd_fit.csv")
-write_csv(capital_comparison, "data/capital_comparison.csv")
-write_csv(qq_pp_data, "data/qq_pp_data.csv")
-write_csv(return_level_data, "data/return_level_data.csv")
-write_csv(stability_results, "data/stability_results.csv")
-write_csv(annual_maxima, "data/annual_maxima.csv")
-
-cat("data/gpd_fit.csv             rows:", nrow(param_summary), "\n")
-cat("data/capital_comparison.csv  rows:", nrow(capital_comparison), "\n")
-cat("data/qq_pp_data.csv          rows:", nrow(qq_pp_data), "\n")
-cat("data/return_level_data.csv   rows:", nrow(return_level_data), "\n")
-cat("data/stability_results.csv   rows:", nrow(stability_results), "\n")
-cat("data/annual_maxima.csv       rows:", nrow(annual_maxima), "\n\n")
-
-cat(strrep("=", 70), "\n")
-cat("COMPUTE_EVT.R — COMPLETE\n")
-cat(strrep("=", 70), "\n")
+cat("compute_evt.R complete\n")

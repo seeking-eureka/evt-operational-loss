@@ -1,0 +1,9 @@
+parameter,estimate,std_error
+shape_xi,0.27522337928604407,0.1474193489511262
+scale_sigma,32837.13507872585,5953.1228180928765
+threshold_eur,75000,NA
+n_exceedances,83,NA
+n_total,500,NA
+events_per_year,100,NA
+tail_component_exceedances,72,NA
+sample_max_eur,377341.62,NA

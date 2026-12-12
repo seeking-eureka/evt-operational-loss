@@ -1,0 +1,6 @@
+model,p_exceed_u
+Observed,0.166
+LN-full,0.1043574912143468
+LN-trunc,0.04246480191590822
+LN-naive,0.022929461677302435
+True (generator),0.1764615
