@@ -1,0 +1,6 @@
+---
+title: "MIT License"
+subtitle: "The Tail You Cannot Fit"
+---
+
+{{< include LICENSE >}}

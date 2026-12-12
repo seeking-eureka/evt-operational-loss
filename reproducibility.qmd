@@ -1,0 +1,167 @@
+---
+title: "Reproducibility"
+subtitle: "The Tail You Cannot Fit: how to rerun the analysis and where it can mislead"
+---
+
+```{r load}
+#| include: false
+source("R/00_setup.R")
+source("R/repro_env.R")
+```
+
+Every number on this site is computed from synthetic data generated from `params.yaml`. No data are downloaded at any step, and every random stream is seeded. This page explains how to rebuild the site, records the environment it was built in, and states where the results can mislead.
+
+## Quick start {#quick-start}
+
+The code and data are in the GitHub repository [seeking-eureka/evt-operational-loss](https://github.com/seeking-eureka/evt-operational-loss). To rebuild everything from a clean copy:
+
+``` bash
+git clone https://github.com/seeking-eureka/evt-operational-loss
+cd evt-operational-loss
+Rscript -e 'renv::restore()'   # once: install the R package versions pinned in renv.lock
+make venv                      # once: install the Python versions in requirements.txt
+make all                       # data, model fits, sampling study, render
+```
+
+The rendered site is written to `docs/`.
+
+## Environment {#environment}
+
+```{r env}
+#| echo: false
+python_pins <- tibble(pin = readLines("requirements.txt")) |>
+  separate_wider_delim(pin, "==", names = c("Item", "Value")) |>
+  mutate(Item = paste("Python:", Item))
+
+repro_env_table(packages = c("tidyverse", "scales", "yaml"), extra = python_pins) |>
+  house_table()
+```
+
+## Pipeline {#pipeline}
+
+| Script | What it does | Main outputs |
+|:---|:---|:---|
+| `scripts/dgp.py` | The data-generating process, shared by the three Python scripts | none |
+| `scripts/generate_losses.py` | Draws the loss register and mean excess values | `loss_register.csv`, `threshold_diagnostics.csv` |
+| `scripts/oracle_truth.py` | Simulates the true tail values from the generator | `oracle_truth.csv` |
+| `scripts/compute_evt.R` | Fits the models, intervals, tests, annual aggregate and figures | model CSVs, `output/*.png` |
+| `scripts/sampling_losses.py` | Draws fresh five-year registers | `sim_losses.csv.gz` |
+| `scripts/sampling_study.R` | Refits each method to every fresh register | `sampling_*.csv` |
+
+The fitting functions are in `R/models.R`. Pages only read the results, through `R/00_setup.R`.
+
+## Data {#data}
+
+The data are synthetic: a two-part mixture of routine log-normal losses and heavy-tailed Pareto losses, with settings in `params.yaml`. The checksums below identify the files used in this build. `sim_losses.csv.gz` is left out because it is rebuilt by script and not stored in the repository.
+
+```{r data-checksums}
+#| echo: false
+data_files <- c(
+  "loss_register.csv", "threshold_diagnostics.csv", "oracle_truth.csv",
+  "gpd_fit.csv", "lognormal_fits.csv", "capital_comparison.csv", "exceedance_rates.csv",
+  "threshold_sensitivity.csv", "stability_results.csv", "gof_tests.csv", "qq_pp_data.csv",
+  "return_level_data.csv", "aggregate_capital.csv", "sampling_study.csv",
+  "sampling_summary.csv", "sampling_checks.csv"
+)
+data_paths <- file.path("data", data_files)
+
+tibble(
+  File = data_files,
+  `Size (KB)` = number(file.size(data_paths) / 1e3, accuracy = 0.1),
+  MD5 = unname(tools::md5sum(data_paths))
+) |>
+  house_table()
+```
+
+## Parameters and seeds {#parameters}
+
+All settings are in `params.yaml` and are assumptions about a fictional institution; none is calibrated to a real loss database. The register uses two seeded streams (one for the Pareto draws, one for everything else). The oracle, the bootstraps, the aggregate simulation and the sampling study each have their own seed.
+
+::: {.callout-note icon="false" collapse="true"}
+## params.yaml
+
+```{r params-yaml}
+#| echo: false
+#| results: asis
+cat("```yaml\n", paste(readLines("params.yaml"), collapse = "\n"), "\n```\n", sep = "")
+```
+:::
+
+## Tests {#tests}
+
+Core functions are covered by `testthat` tests in `tests/`. Run them with `make test`. The table shows the result of running them during this build.
+
+```{r tests}
+#| echo: false
+test_res <- as.data.frame(
+  testthat::test_dir("tests/testthat", reporter = "silent", stop_on_failure = TRUE)
+)
+
+test_res |>
+  summarise(Tests = n(), Expectations = sum(nb), Failed = sum(failed),
+            Errors = sum(error), Skipped = sum(skipped), .by = file) |>
+  rename(`Test file` = file) |>
+  house_table()
+```
+
+## Known limitations {#limitations}
+
+### Limits of reproducibility {#repro-limits}
+
+- Bit-for-bit equality is expected only on the same platform and package versions. Floating-point and linear algebra differences across machines can change low-order digits.
+- Rebuilding depends on the pinned R and Python packages remaining available from their repositories.
+- Pages request web fonts from Google Fonts when viewed. This affects appearance only.
+- Quarto versions affect rendering, not the numbers.
+
+### Model limitations {#sec-limitations}
+
+1. **The data are synthetic.** The generator has independent events: no loss clustering, trend or dependence between business lines.
+2. **The repeated-sampling results describe this generator only,** with a fixed share of tail losses in every register. They are not a general ranking of methods.
+3. **GPD intervals are incomplete.** They hold the exceedance rate at its observed value and ignore uncertainty about the threshold, which alone moves the 99.9% single-loss VaR from `r eur_k(min(sensitivity$VaR[sensitivity$confidence_level == 0.999]))` to `r eur_k(max(sensitivity$VaR[sensitivity$confidence_level == 0.999]))`.
+4. **The threshold was judged on diagnostics that do not settle it,** and it sits close to where the generator's heavy tail begins.
+5. **No block-maxima check.** A cross-check using the Generalized Extreme Value (GEV) distribution is not informative with five annual maxima and is omitted.
+6. **Loss timing is simplified.** Recoveries are netted at the event date; reporting delays and late-developing losses are ignored.
+
+What could change the conclusions (none of these has been tested):
+
+| If | Then |
+|:---|:---|
+| The true tail were much lighter or heavier | The ordering and size of each model's error could differ |
+| Losses clustered in time | Bad years would likely be worse than the Poisson model implies |
+| Far more years of comparable data were available | GPD intervals would be expected to narrow |
+
+What real data would replace:
+
+| Assumption | Replacement |
+|:---|:---|
+| Generated loss register | The institution's internal loss database |
+| Two-part severity mixture | Internal losses, supplemented by external consortium data for the tail |
+| Poisson event counts | Observed annual counts, tested for clustering |
+| Recovery rates | Recorded recoveries with their dates |
+
+**How to use the results.** Use them to see how method and sample size affect a tail figure. Do not use the euro amounts as a benchmark for any real institution. With real data there is no true value to score against.
+
+## Licenses {#licenses}
+
+The code on this site is released under the [MIT License](license.qmd). The loss data are generated by the project's code and carry the same license. Third-party software keeps its own terms:
+
+| Software | Terms |
+|:---|:---|
+| R packages `evd` (GPL-3), `knitr` (GPL), `sessioninfo` (GPL-2) | [evd](https://cran.r-project.org/package=evd), [knitr](https://cran.r-project.org/package=knitr), [sessioninfo](https://cran.r-project.org/package=sessioninfo) |
+| R packages `tidyverse`, `scales`, `patchwork`, `ragg`, `kableExtra`, `testthat`, `renv` (MIT) | Package pages on [CRAN](https://cran.r-project.org/) |
+| R package `yaml` (BSD 3-Clause) | [yaml](https://cran.r-project.org/package=yaml) |
+| Python `numpy`, `scipy`, `pandas` (BSD 3-Clause) | [numpy](https://github.com/numpy/numpy/blob/main/LICENSE.txt), [scipy](https://github.com/scipy/scipy/blob/main/LICENSE.txt), [pandas](https://github.com/pandas-dev/pandas/blob/main/LICENSE) |
+| Python `PyYAML` (MIT) | [PyYAML](https://github.com/yaml/pyyaml/blob/main/LICENSE) |
+
+## Session information {#session-info}
+
+The site was built with R and Quarto. The pages load `kableExtra`, `knitr`, `scales`, `sessioninfo` and `tidyverse`, and also call `yaml` and `testthat`. The scripts additionally use `patchwork`, `ragg` and, in tests, `evd`. Package versions are pinned in `renv.lock`; run `renv::restore()` to install them.
+
+::: {.callout-note icon="false" collapse="true"}
+## Full R session information
+
+```{r session-information}
+#| echo: false
+sessioninfo::session_info()
+```
+:::

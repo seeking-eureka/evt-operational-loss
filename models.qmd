@@ -1,0 +1,162 @@
+---
+title: "Models"
+subtitle: "The Tail You Cannot Fit: GPD, log-normal and historical simulation"
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+source("R/00_setup.R")
+
+# The text below states these directions. If new data reverse one, the render
+# stops so the text is rewritten rather than left wrong.
+stopifnot(
+  "LN-full no longer above GPD" = ln_models_999$`LN-full`$VaR > gpd999$VaR,
+  "LN-trunc no longer below GPD" = ln_models_999$`LN-trunc`$VaR < gpd999$VaR,
+  "xi interval no longer includes zero" = xi_ci[1] < 0
+)
+```
+
+This page fits the Generalized Pareto Distribution (GPD) to losses above the [threshold chosen on the Data page](data.qmd#sec-threshold), tests the fit, and compares its estimates of a single large loss with log-normal fits and historical simulation.
+
+## GPD Fitting and Tail Diagnostics {#sec-gpd-fit}
+
+```{r}
+#| label: tbl-gpd-params
+#| tbl-cap: "Fitted GPD Parameters"
+
+tibble(
+  Parameter = c("Shape (ξ)", "Scale (σ)"),
+  Estimate = c(num2(xi_hat), eur(par_value("scale_sigma"))),
+  `Std. error` = c(num2(xi_se), eur(par_se("scale_sigma")))
+) |>
+  house_table()
+```
+
+The fitted shape is ξ = `r num2(xi_hat)`, with an approximate 95% confidence interval of `r num2(xi_ci[1])` to `r num2(xi_ci[2])`. The interval includes zero, so `r n_u` exceedances cannot establish on their own that the tail follows a power law. The generator's heavy component has ξ = `r num2(true_xi)`, inside the interval.
+
+```{r}
+#| label: tbl-gof
+#| tbl-cap: "Goodness-of-Fit Tests for the GPD (parametric bootstrap)"
+
+gof |>
+  transmute(Test = test, Statistic = number(statistic, accuracy = 0.001),
+            `p-value` = num2(p_value), `Bootstrap samples` = comma(reps)) |>
+  house_table()
+```
+
+```{r}
+#| label: fig-gpd-diagnostics
+#| fig-cap: "GPD Diagnostics with 95% Envelopes"
+
+knitr::include_graphics("output/evt_diagnostic_panel.png")
+```
+
+```{r}
+#| echo: false
+stopifnot(all(gof$p_value > 0.05))
+```
+
+Neither test rejects the GPD (Anderson–Darling p = `r num2(gof$p_value[1])`, Cramér–von Mises p = `r num2(gof$p_value[2])`). That means the data are compatible with a GPD above the threshold. It does not show that the GPD is correct, and with `r n_u` exceedances these tests have limited power. The shaded bands are pointwise 95% envelopes; the widening band on the quantile plot shows how little the data constrain the largest losses. The return level chart reads in years: the level a single loss is expected to exceed once in that many years.
+
+## Single-Loss Severity Estimates {#sec-severity}
+
+These figures describe the size of **one loss event**. A 99.9% single-loss VaR is exceeded by one loss in a thousand, which at `r comma(rate)` events a year is about once in `r number(1000 / rate, accuracy = 1)` years. The annual view is in [Annual Aggregate Loss](capital.qmd#sec-capital). Expected Shortfall (ES) is the average loss beyond the VaR.
+
+Three log-normal fits and the GPD are compared, alongside historical simulation:
+
+- **LN-full:** fitted to all losses. This is the ordinary practitioner baseline.
+- **LN-trunc:** fitted to losses up to `r eur(u)`, with a likelihood that accounts for the cut-off.
+- **LN-naive:** fitted to the same losses while ignoring the cut-off. This is the wrong way to do it and was the benchmark in the first version; it is shown so the change can be seen.
+- **GPD:** the POT estimate from [GPD Fitting and Tail Diagnostics](#sec-gpd-fit) above.
+
+A first check is whether each model reproduces how often losses exceed the threshold.
+
+```{r}
+#| label: tbl-exceedance
+#| tbl-cap: "Share of Losses Above the Threshold: Observed, Modeled and True"
+
+exceedance |>
+  transmute(Model = model, `P(loss > threshold)` = pct(p_exceed_u),
+            `Expected exceedances in the register` = number(p_exceed_u * n_tot, accuracy = 1)) |>
+  house_table()
+```
+
+```{r}
+#| echo: false
+stopifnot(exr("LN-full") < exr("Observed"), exr("LN-trunc") < exr("LN-full"))
+```
+
+All the log-normal fits expect fewer large losses than the `r pct(exr("Observed"))` observed: `r pct(exr("LN-full"))` for LN-full, `r pct(exr("LN-trunc"))` for LN-trunc and `r pct(exr("LN-naive"))` for LN-naive.
+
+```{r}
+#| label: severity-table-helper
+#| echo: false
+
+model_order <- c("True (generator)", "GPD", "LN-full", "LN-trunc", "LN-naive", "Historical simulation")
+
+wide_table <- function(value, lo, hi) {
+  capital |>
+    mutate(
+      cell = if_else(is.na({{ lo }}), eur_k({{ value }}),
+                     paste0(eur_k({{ value }}), " (", eur_k({{ lo }}), "–", eur_k({{ hi }}), ")")),
+      level = level_label(confidence_level),
+      model = factor(model, model_order)
+    ) |>
+    select(model, level, cell) |>
+    pivot_wider(names_from = level, values_from = cell) |>
+    arrange(model) |>
+    rename(Model = model) |>
+    house_table()
+}
+```
+
+```{r}
+#| label: tbl-var
+#| tbl-cap: "Single-Loss VaR with 95% Confidence Intervals"
+
+wide_table(VaR, VaR_lo, VaR_hi)
+```
+
+```{r}
+#| label: tbl-es
+#| tbl-cap: "Single-Loss Expected Shortfall with 95% Confidence Intervals"
+
+wide_table(ES, ES_lo, ES_hi)
+```
+
+```{r}
+#| label: fig-severity-intervals
+#| fig-cap: "Single-Loss VaR by Model: Estimate, 95% Interval and True Value (dashed)"
+#| fig-height: 5
+
+plot_data <- capital |>
+  mutate(level = factor(paste("VaR", level_label(confidence_level)),
+                        paste("VaR", level_label(params$analysis$confidence_levels))))
+
+ggplot(filter(plot_data, model != "True (generator)"),
+       aes(VaR, factor(model, rev(model_order[-1])))) +
+  geom_vline(data = filter(plot_data, model == "True (generator)"), aes(xintercept = VaR),
+             color = brand$ink, linetype = "dashed") +
+  geom_errorbar(aes(xmin = VaR_lo, xmax = VaR_hi), orientation = "y", width = 0.25, color = brand$muted) +
+  geom_point(color = brand$accent, size = 2.5) +
+  facet_wrap(vars(level), nrow = 1) +
+  scale_x_log10(labels = eur_k, breaks = c(1e5, 3e5, 1e6)) +
+  labs(x = "Single-loss VaR (log scale)", y = NULL) +
+  theme_brand()
+```
+
+```{r}
+#| echo: false
+gpd_rows <- filter(capital, model == "GPD")
+gpd9995 <- cap("GPD", 0.9995)
+```
+
+On this register the GPD point estimates are `r vs(1 + cap("GPD", 0.99)$VaR_err)`, `r vs(1 + gpd999$VaR_err)` and `r vs(1 + gpd9995$VaR_err)` the true VaR at 99%, 99.9% and 99.95%. For ES the corresponding figures are `r vs(1 + cap("GPD", 0.99)$ES_err)`, `r vs(1 + gpd999$ES_err)` and `r vs(1 + gpd9995$ES_err)`.
+
+The ordering against the log-normal depends on how the log-normal is fitted. At 99.9%, LN-full is `r vs(1 + ln_models_999[["LN-full"]]$VaR_err)` the truth and LN-trunc is `r vs(1 + ln_models_999[["LN-trunc"]]$VaR_err)` it.
+
+The uncertainty is large. The GPD's 95% interval at 99.95% spans `r eur_k(gpd9995$VaR_lo)` to `r eur_k(gpd9995$VaR_hi)`, a factor of about `r number(gpd9995$VaR_hi / gpd9995$VaR_lo, accuracy = 1)`, and it reaches much further above the estimate than below it. The log-normal intervals are narrower, but they measure only sampling noise within an assumed shape. A narrow interval around a wrong assumption is not precision.
+
+Historical simulation cannot go beyond the largest loss on record. With `r comma(n_tot)` observations, any level above `r level_label(round(1 - 1 / (n_tot - 1), 3))` leaves at most one of them, so its ES at 99.9% and 99.95% is the sample maximum, `r eur_k(par_value("sample_max_eur"))`.

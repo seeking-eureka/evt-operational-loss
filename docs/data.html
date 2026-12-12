@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.26">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Data – The Tail You Cannot Fit</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<link href="./models.html" rel="next">
+<link href="./index.html" rel="prev">
+<link href="./assets/images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-f194567e5c6efeb013b28392ff62c8b4.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-fee303ae6e2651b1828198bac5dac9d1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-f194567e5c6efeb013b28392ff62c8b4.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-d8d7021ab20b84be81b787a1a48d7f71.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-d8d7021ab20b84be81b787a1a48d7f71.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d8d7021ab20b84be81b787a1a48d7f71.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script src="site_libs/kePrint-0.0.1/kePrint.js"></script>
+<link href="site_libs/lightable-0.0.1/lightable.css" rel="stylesheet">
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./data.html">Data</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./assets/images/logo.svg" alt="Seeking Eureka" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./assets/images/logo.svg" alt="Seeking Eureka" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Overview</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Data</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Models</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./capital.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Capital</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./reproducibility.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reproducibility</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#sec-data" id="toc-sec-data" class="nav-link active" data-scroll-target="#sec-data">Operational Loss Data: NexaCore’s Register</a></li>
+  <li><a href="#sec-theory" id="toc-sec-theory" class="nav-link" data-scroll-target="#sec-theory">Why a Good Fit in the Middle Says Little About the Tail</a></li>
+  <li><a href="#sec-threshold" id="toc-sec-threshold" class="nav-link" data-scroll-target="#sec-threshold">Threshold Selection</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content column-body" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Data</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+<p class="subtitle lead">The Tail You Cannot Fit: the loss register and the tail threshold</p>
+</div>
+
+
+
+<div class="quarto-title-meta column-body">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This page describes the losses being modeled and where the tail is taken to start. The method is Peaks-Over-Threshold (POT): losses above a threshold are modeled with a Generalized Pareto Distribution (GPD). Tail results are reported as Value-at-Risk (VaR), the level a loss exceeds with a given small probability, and Expected Shortfall (ES), the average loss beyond it.</p>
+<section id="sec-data" class="level2">
+<h2 class="anchored" data-anchor-id="sec-data">Operational Loss Data: NexaCore’s Register</h2>
+<p>The register covers 5 years (2020–2024), about 100 events a year, classified under the Basel II taxonomy of seven event types. The data are synthetic and the euro amounts are illustrative; NexaCore’s scale is not calibrated to any real institution.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Display code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>register <span class="sc">|&gt;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_events =</span> <span class="fu">n</span>(), <span class="at">median_loss =</span> <span class="fu">median</span>(net_loss_eur),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_loss =</span> <span class="fu">mean</span>(net_loss_eur), <span class="at">total_loss =</span> <span class="fu">sum</span>(net_loss_eur),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> basel_event_type</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(total_loss)) <span class="sc">|&gt;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">0</span>, <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Basel Event Type"</span>, <span class="st">"Events (n)"</span>, <span class="st">"Median Loss (€)"</span>, <span class="st">"Mean Loss (€)"</span>, <span class="st">"Total Loss (€)"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-loss-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-loss-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: NexaCore Operational Losses by Basel Event Type, 2020–2024
+</figcaption>
+<div aria-describedby="tbl-loss-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="table table-striped table-hover table-condensed do-not-create-environment cell caption-top table-sm small">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Basel Event Type</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Events (n)</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Median Loss (€)</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Mean Loss (€)</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Total Loss (€)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">External Fraud</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">13,018</td>
+<td style="text-align: right;">42,536</td>
+<td style="text-align: right;">4,636,453</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Clients / Products / Business Practices</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">17,765</td>
+<td style="text-align: right;">44,802</td>
+<td style="text-align: right;">3,315,374</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Execution / Delivery / Process Management</td>
+<td style="text-align: right;">158</td>
+<td style="text-align: right;">10,106</td>
+<td style="text-align: right;">20,519</td>
+<td style="text-align: right;">3,242,001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Business Disruption / System Failures</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">14,770</td>
+<td style="text-align: right;">36,362</td>
+<td style="text-align: right;">2,727,127</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Internal Fraud</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;">11,652</td>
+<td style="text-align: right;">32,373</td>
+<td style="text-align: right;">1,327,304</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Damage to Physical Assets</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">13,327</td>
+<td style="text-align: right;">27,677</td>
+<td style="text-align: right;">470,505</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Employment Practices</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">10,135</td>
+<td style="text-align: right;">15,951</td>
+<td style="text-align: right;">414,728</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Display code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>x_range <span class="ot">&lt;-</span> <span class="fu">range</span>(register<span class="sc">$</span>net_loss_eur)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Density per log10 unit, to match a histogram drawn on a log10 axis</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>ln_curve <span class="ot">&lt;-</span> <span class="cf">function</span>(m, upper) {</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">filter</span>(ln_params, model <span class="sc">==</span> m)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">model =</span> m, <span class="at">x =</span> <span class="dv">10</span><span class="sc">^</span><span class="fu">seq</span>(<span class="fu">log10</span>(x_range[<span class="dv">1</span>]), <span class="fu">log10</span>(upper), <span class="at">length.out =</span> <span class="dv">200</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">density =</span> <span class="fu">dlnorm</span>(x, fit<span class="sc">$</span>meanlog, fit<span class="sc">$</span>sdlog) <span class="sc">*</span> x <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">10</span>))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># The truncated fit is conditional on a loss being below u, so it is rescaled to</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># the observed share of such losses</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>trunc_fit <span class="ot">&lt;-</span> <span class="fu">filter</span>(ln_params, model <span class="sc">==</span> <span class="st">"LN-trunc"</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>curves <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ln_curve</span>(<span class="st">"LN-full"</span>, x_range[<span class="dv">2</span>]),</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ln_curve</span>(<span class="st">"LN-trunc"</span>, u) <span class="sc">|&gt;</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">density =</span> density <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> n_u <span class="sc">/</span> n_tot) <span class="sc">/</span> <span class="fu">plnorm</span>(u, trunc_fit<span class="sc">$</span>meanlog, trunc_fit<span class="sc">$</span>sdlog))</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(register, <span class="fu">aes</span>(net_loss_eur)) <span class="sc">+</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)),</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>                 <span class="at">bins =</span> <span class="dv">39</span>,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>                 <span class="at">fill =</span> brand<span class="sc">$</span>fill, <span class="at">color =</span> brand<span class="sc">$</span>muted) <span class="sc">+</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> curves, <span class="fu">aes</span>(x, density, <span class="at">color =</span> model, <span class="at">linetype =</span> model), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> u, <span class="at">color =</span> brand<span class="sc">$</span>ink, <span class="at">linetype =</span> <span class="st">"dotted"</span>) <span class="sc">+</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">labels =</span> <span class="fu">label_comma</span>()) <span class="sc">+</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"LN-full"</span> <span class="ot">=</span> brand<span class="sc">$</span>ink, <span class="st">"LN-trunc"</span> <span class="ot">=</span> brand<span class="sc">$</span>accent)) <span class="sc">+</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Net loss (EUR, log scale)"</span>, <span class="at">y =</span> <span class="st">"Density"</span>, <span class="at">color =</span> <span class="cn">NULL</span>, <span class="at">linetype =</span> <span class="cn">NULL</span>,</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>       <span class="at">caption =</span> <span class="fu">paste0</span>(<span class="st">"LN-full: fitted to every loss. LN-trunc: fitted to losses up to "</span>, <span class="fu">eur</span>(u),</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>                        <span class="st">" (dotted line), allowing for the cut-off."</span>)) <span class="sc">+</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_brand</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-loss-histogram" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-loss-histogram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="data_files/figure-html/fig-loss-histogram-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Empirical Loss Distribution with Two Log-Normal Fits (log scale)"><img src="data_files/figure-html/fig-loss-histogram-1.png" class="img-fluid figure-img" width="960"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-loss-histogram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Empirical Loss Distribution with Two Log-Normal Fits (log scale)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The second hump just above the dotted line is where the generator’s heavy-tailed losses begin. No single log-normal curve can follow it.</p>
+</section>
+<section id="sec-theory" class="level2">
+<h2 class="anchored" data-anchor-id="sec-theory">Why a Good Fit in the Middle Says Little About the Tail</h2>
+<p>A log-normal distribution is what results when a quantity is the product of many small, independent effects. Operational losses need not arise that way. A mis-keyed payment and a large external fraud are produced by different mechanisms. When a register mixes mechanisms, a single distribution is fitted mostly to the routine losses, because that is where most of the observations are, and a good fit there does not show that the far tail is right. NexaCore’s register is such a mixture by construction.</p>
+<p>This does not make the log-normal “thin-tailed”. It has a heavy tail in the technical sense (it is subexponential), although in extreme value terms it belongs to the Gumbel domain, where the shape parameter ξ equals zero.</p>
+<p>The Pickands–Balkema–de Haan theorem <span class="citation" data-cites="balkema1974 pickands1975">(<a href="#ref-balkema1974" role="doc-biblioref">Balkema and de Haan 1974</a>; <a href="#ref-pickands1975" role="doc-biblioref">Pickands 1975</a>)</span> gives the case for treating the tail separately. For any loss distribution in the domain of attraction of an extreme value distribution, the excesses over a threshold are increasingly well approximated by a GPD as the threshold rises toward the upper end of the distribution <span class="citation" data-cites="coles2001 embrechts1997">(<a href="#ref-coles2001" role="doc-biblioref">Coles 2001</a>; <a href="#ref-embrechts1997" role="doc-biblioref">Embrechts, Klüppelberg, and Mikosch 1997</a>)</span>. It is a limit result. It does not say that any particular threshold in a finite sample is high enough, and for log-normal data the approach to the limit is slow. A positive fitted ξ from a modest sample therefore does not by itself rule out a log-normal tail.</p>
+<p>The shape parameter ξ summarizes the tail. At ξ = 0 the excesses are exponential. Above zero the tail decays as a power law, leaving much more probability on very large losses.</p>
+</section>
+<section id="sec-threshold" class="level2">
+<h2 class="anchored" data-anchor-id="sec-threshold">Threshold Selection</h2>
+<p>POT needs a threshold above which the GPD is treated as valid. Set it too low and ordinary losses contaminate the tail; set it too high and too few exceedances remain.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Display code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"output/mep_stability_panel.png"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-mep-stability" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mep-stability-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="output/mep_stability_panel.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Mean Excess Plot and Shape Parameter Stability"><img src="output/mep_stability_panel.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mep-stability-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Mean Excess Plot and Shape Parameter Stability
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Neither diagnostic gives a clean answer. The mean excess falls steadily from €62k at a threshold of €38k to €44k near €75k, then rises again. A falling mean excess is the signature of a negative ξ over that range. The fitted ξ does not settle on a plateau either: it is below zero between about €26k and €50k, rises to 0.36 near €82k, and drifts down to 0.12 at €112k.</p>
+<p>The threshold of €75,000 is kept as the default, leaving 83 exceedances. It is a judgment, not a result. It also sits close to the €80k gross loss at which the generator’s heavy-tailed component begins, something an analyst with real data would not know. The table shows what other reasonable choices would give.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Display code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>sensitivity <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">level =</span> <span class="fu">level_label</span>(confidence_level)) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>confidence_level) <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> level, <span class="at">values_from =</span> <span class="fu">c</span>(VaR, ES), <span class="at">names_vary =</span> <span class="st">"slowest"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">Threshold =</span> <span class="fu">eur</span>(threshold_eur), <span class="at">Exceedances =</span> n_exceedances,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">ξ (95% CI)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste0</span>(<span class="fu">num2</span>(xi), <span class="st">" ("</span>, <span class="fu">num2</span>(xi_lo), <span class="st">" to "</span>, <span class="fu">num2</span>(xi_hi), <span class="st">")"</span>),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">σ</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur</span>(sigma),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">VaR 99%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">VaR_99%</span><span class="st">`</span>), <span class="st">`</span><span class="at">ES 99%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">ES_99%</span><span class="st">`</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">VaR 99.9%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">VaR_99.9%</span><span class="st">`</span>), <span class="st">`</span><span class="at">ES 99.9%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">ES_99.9%</span><span class="st">`</span>),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">VaR 99.95%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">VaR_99.95%</span><span class="st">`</span>), <span class="st">`</span><span class="at">ES 99.95%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">ES_99.95%</span><span class="st">`</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-threshold-sensitivity" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-threshold-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: GPD Results by Threshold (single-loss VaR and ES)
+</figcaption>
+<div aria-describedby="tbl-threshold-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="table table-striped table-hover table-condensed do-not-create-environment cell caption-top table-sm small">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Threshold</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Exceedances</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">ξ (95% CI)</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">σ</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">VaR 99%</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">ES 99%</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">VaR 99.9%</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">ES 99.9%</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">VaR 99.95%</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">ES 99.95%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">€50,000</td>
+<td style="text-align: right;">106</td>
+<td style="text-align: left;">-0.03 (-0.19 to 0.13)</td>
+<td style="text-align: left;">€59,185</td>
+<td style="text-align: left;">€222k</td>
+<td style="text-align: left;">€274k</td>
+<td style="text-align: left;">€341k</td>
+<td style="text-align: left;">€390k</td>
+<td style="text-align: left;">€375k</td>
+<td style="text-align: left;">€423k</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">€60,000</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: left;">0.04 (-0.15 to 0.23)</td>
+<td style="text-align: left;">€50,237</td>
+<td style="text-align: left;">€218k</td>
+<td style="text-align: left;">€277k</td>
+<td style="text-align: left;">€354k</td>
+<td style="text-align: left;">€419k</td>
+<td style="text-align: left;">€398k</td>
+<td style="text-align: left;">€464k</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">€70,000</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: left;">0.19 (-0.05 to 0.44)</td>
+<td style="text-align: left;">€37,361</td>
+<td style="text-align: left;">€214k</td>
+<td style="text-align: left;">€294k</td>
+<td style="text-align: left;">€401k</td>
+<td style="text-align: left;">€526k</td>
+<td style="text-align: left;">€476k</td>
+<td style="text-align: left;">€618k</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">€75,000</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: left;">0.28 (-0.01 to 0.56)</td>
+<td style="text-align: left;">€32,837</td>
+<td style="text-align: left;">€214k</td>
+<td style="text-align: left;">€312k</td>
+<td style="text-align: left;">€443k</td>
+<td style="text-align: left;">€628k</td>
+<td style="text-align: left;">€545k</td>
+<td style="text-align: left;">€769k</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">€80,000</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: left;">0.35 (0.01 to 0.70)</td>
+<td style="text-align: left;">€30,018</td>
+<td style="text-align: left;">€215k</td>
+<td style="text-align: left;">€336k</td>
+<td style="text-align: left;">€493k</td>
+<td style="text-align: left;">€766k</td>
+<td style="text-align: left;">€632k</td>
+<td style="text-align: left;">€981k</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">€90,000</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: left;">0.19 (-0.17 to 0.56)</td>
+<td style="text-align: left;">€42,942</td>
+<td style="text-align: left;">€216k</td>
+<td style="text-align: left;">€300k</td>
+<td style="text-align: left;">€412k</td>
+<td style="text-align: left;">€542k</td>
+<td style="text-align: left;">€490k</td>
+<td style="text-align: left;">€639k</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">€100,000</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: left;">0.24 (-0.22 to 0.71)</td>
+<td style="text-align: left;">€41,806</td>
+<td style="text-align: left;">€215k</td>
+<td style="text-align: left;">€308k</td>
+<td style="text-align: left;">€431k</td>
+<td style="text-align: left;">€594k</td>
+<td style="text-align: left;">€524k</td>
+<td style="text-align: left;">€717k</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Across these thresholds the 99.9% single-loss VaR ranges from €341k to €493k.</p>
+
+
+<!-- -->
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-balkema1974" class="csl-entry" role="listitem">
+Balkema, A. A., and L. de Haan. 1974. <span>“Residual Life Time at Great Age.”</span> <em>The Annals of Probability</em> 2 (5): 792–804. <a href="https://doi.org/10.1214/aop/1176996548">https://doi.org/10.1214/aop/1176996548</a>.
+</div>
+<div id="ref-coles2001" class="csl-entry" role="listitem">
+Coles, Stuart. 2001. <em>An Introduction to Statistical Modeling of Extreme Values</em>. Springer. <a href="https://doi.org/10.1007/978-1-4471-3675-0">https://doi.org/10.1007/978-1-4471-3675-0</a>.
+</div>
+<div id="ref-embrechts1997" class="csl-entry" role="listitem">
+Embrechts, Paul, Claudia Klüppelberg, and Thomas Mikosch. 1997. <em>Modelling Extremal Events for Insurance and Finance</em>. Springer. <a href="https://doi.org/10.1007/978-3-642-33483-2">https://doi.org/10.1007/978-3-642-33483-2</a>.
+</div>
+<div id="ref-pickands1975" class="csl-entry" role="listitem">
+Pickands, James. 1975. <span>“Statistical Inference Using Extreme Order Statistics.”</span> <em>The Annals of Statistics</em> 3 (1): 119–31. <a href="https://doi.org/10.1214/aos/1176343003">https://doi.org/10.1214/aos/1176343003</a>.
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation column-body">
+  <div class="nav-page nav-page-previous">
+      <a href="./index.html" class="pagination-link" aria-label="Overview">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Overview</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./models.html" class="pagination-link" aria-label="Models">
+        <span class="nav-page-text">Models</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Data"</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "The Tail You Cannot Fit: the loss register and the tail threshold"</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/00_setup.R"</span>)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>This page describes the losses being modeled and where the tail is taken to start. The method is Peaks-Over-Threshold (POT): losses above a threshold are modeled with a Generalized Pareto Distribution (GPD). Tail results are reported as Value-at-Risk (VaR), the level a loss exceeds with a given small probability, and Expected Shortfall (ES), the average loss beyond it.</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="fu">## Operational Loss Data: NexaCore's Register {#sec-data}</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>The register covers <span class="in">`r params$generator$n_years`</span> years (2020–2024), about <span class="in">`r comma(rate)`</span> events a year, classified under the Basel II taxonomy of seven event types. The data are synthetic and the euro amounts are illustrative; NexaCore's scale is not calibrated to any real institution.</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-loss-summary</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "NexaCore Operational Losses by Basel Event Type, 2020–2024"</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>register <span class="sc">|&gt;</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_events =</span> <span class="fu">n</span>(), <span class="at">median_loss =</span> <span class="fu">median</span>(net_loss_eur),</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_loss =</span> <span class="fu">mean</span>(net_loss_eur), <span class="at">total_loss =</span> <span class="fu">sum</span>(net_loss_eur),</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by =</span> basel_event_type</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(total_loss)) <span class="sc">|&gt;</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">0</span>, <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>),</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Basel Event Type"</span>, <span class="st">"Events (n)"</span>, <span class="st">"Median Loss (€)"</span>, <span class="st">"Mean Loss (€)"</span>, <span class="st">"Total Loss (€)"</span>)</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-loss-histogram</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Empirical Loss Distribution with Two Log-Normal Fits (log scale)"</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5.5</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>x_range <span class="ot">&lt;-</span> <span class="fu">range</span>(register<span class="sc">$</span>net_loss_eur)</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a><span class="co"># Density per log10 unit, to match a histogram drawn on a log10 axis</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>ln_curve <span class="ot">&lt;-</span> <span class="cf">function</span>(m, upper) {</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">filter</span>(ln_params, model <span class="sc">==</span> m)</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">model =</span> m, <span class="at">x =</span> <span class="dv">10</span><span class="sc">^</span><span class="fu">seq</span>(<span class="fu">log10</span>(x_range[<span class="dv">1</span>]), <span class="fu">log10</span>(upper), <span class="at">length.out =</span> <span class="dv">200</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">density =</span> <span class="fu">dlnorm</span>(x, fit<span class="sc">$</span>meanlog, fit<span class="sc">$</span>sdlog) <span class="sc">*</span> x <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">10</span>))</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a><span class="co"># The truncated fit is conditional on a loss being below u, so it is rescaled to</span></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a><span class="co"># the observed share of such losses</span></span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>trunc_fit <span class="ot">&lt;-</span> <span class="fu">filter</span>(ln_params, model <span class="sc">==</span> <span class="st">"LN-trunc"</span>)</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>curves <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ln_curve</span>(<span class="st">"LN-full"</span>, x_range[<span class="dv">2</span>]),</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ln_curve</span>(<span class="st">"LN-trunc"</span>, u) <span class="sc">|&gt;</span></span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">density =</span> density <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> n_u <span class="sc">/</span> n_tot) <span class="sc">/</span> <span class="fu">plnorm</span>(u, trunc_fit<span class="sc">$</span>meanlog, trunc_fit<span class="sc">$</span>sdlog))</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(register, <span class="fu">aes</span>(net_loss_eur)) <span class="sc">+</span></span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)),</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>                 <span class="at">bins =</span> <span class="dv">39</span>,</span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>                 <span class="at">fill =</span> brand<span class="sc">$</span>fill, <span class="at">color =</span> brand<span class="sc">$</span>muted) <span class="sc">+</span></span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> curves, <span class="fu">aes</span>(x, density, <span class="at">color =</span> model, <span class="at">linetype =</span> model), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> u, <span class="at">color =</span> brand<span class="sc">$</span>ink, <span class="at">linetype =</span> <span class="st">"dotted"</span>) <span class="sc">+</span></span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">labels =</span> <span class="fu">label_comma</span>()) <span class="sc">+</span></span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"LN-full"</span> <span class="ot">=</span> brand<span class="sc">$</span>ink, <span class="st">"LN-trunc"</span> <span class="ot">=</span> brand<span class="sc">$</span>accent)) <span class="sc">+</span></span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Net loss (EUR, log scale)"</span>, <span class="at">y =</span> <span class="st">"Density"</span>, <span class="at">color =</span> <span class="cn">NULL</span>, <span class="at">linetype =</span> <span class="cn">NULL</span>,</span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>       <span class="at">caption =</span> <span class="fu">paste0</span>(<span class="st">"LN-full: fitted to every loss. LN-trunc: fitted to losses up to "</span>, <span class="fu">eur</span>(u),</span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>                        <span class="st">" (dotted line), allowing for the cut-off."</span>)) <span class="sc">+</span></span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_brand</span>()</span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>The second hump just above the dotted line is where the generator's heavy-tailed losses begin. No single log-normal curve can follow it.</span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a><span class="fu">## Why a Good Fit in the Middle Says Little About the Tail {#sec-theory}</span></span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>A log-normal distribution is what results when a quantity is the product of many small, independent effects. Operational losses need not arise that way. A mis-keyed payment and a large external fraud are produced by different mechanisms. When a register mixes mechanisms, a single distribution is fitted mostly to the routine losses, because that is where most of the observations are, and a good fit there does not show that the far tail is right. NexaCore's register is such a mixture by construction.</span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>This does not make the log-normal "thin-tailed". It has a heavy tail in the technical sense (it is subexponential), although in extreme value terms it belongs to the Gumbel domain, where the shape parameter ξ equals zero.</span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>The Pickands–Balkema–de Haan theorem <span class="co">[</span><span class="ot">@balkema1974; @pickands1975</span><span class="co">]</span> gives the case for treating the tail separately. For any loss distribution in the domain of attraction of an extreme value distribution, the excesses over a threshold are increasingly well approximated by a GPD as the threshold rises toward the upper end of the distribution <span class="co">[</span><span class="ot">@coles2001; @embrechts1997</span><span class="co">]</span>. It is a limit result. It does not say that any particular threshold in a finite sample is high enough, and for log-normal data the approach to the limit is slow. A positive fitted ξ from a modest sample therefore does not by itself rule out a log-normal tail.</span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>The shape parameter ξ summarizes the tail. At ξ = 0 the excesses are exponential. Above zero the tail decays as a power law, leaving much more probability on very large losses.</span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a><span class="fu">## Threshold Selection {#sec-threshold}</span></span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a>POT needs a threshold above which the GPD is treated as valid. Set it too low and ordinary losses contaminate the tail; set it too high and too few exceedances remain.</span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-mep-stability</span></span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Mean Excess Plot and Shape Parameter Stability"</span></span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="st">"output/mep_stability_panel.png"</span>)</span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a>me_window <span class="ot">&lt;-</span> <span class="fu">filter</span>(mep, threshold_eur <span class="sc">&gt;=</span> <span class="dv">25000</span>, threshold_eur <span class="sc">&lt;=</span> u)</span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>me_peak <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(me_window, mean_excess_eur, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a>me_at_u <span class="ot">&lt;-</span> <span class="fu">slice_min</span>(mep, <span class="fu">abs</span>(threshold_eur <span class="sc">-</span> u), <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>st_low <span class="ot">&lt;-</span> <span class="fu">filter</span>(stability, threshold_eur <span class="sc">&gt;=</span> <span class="dv">25000</span>, threshold_eur <span class="sc">&lt;=</span> <span class="dv">55000</span>)</span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a>st_peak <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(stability, xi, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a>st_last <span class="ot">&lt;-</span> <span class="fu">slice_max</span>(stability, threshold_eur, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(me_at_u<span class="sc">$</span>mean_excess_eur <span class="sc">&lt;</span> me_peak<span class="sc">$</span>mean_excess_eur,</span>
+<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(st_low<span class="sc">$</span>xi <span class="sc">&lt;</span> <span class="dv">0</span>), st_peak<span class="sc">$</span>threshold_eur <span class="sc">&gt;</span> u <span class="sc">-</span> <span class="dv">5000</span>, st_last<span class="sc">$</span>xi <span class="sc">&lt;</span> st_peak<span class="sc">$</span>xi)</span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a>Neither diagnostic gives a clean answer. The mean excess falls steadily from <span class="in">`r eur_k(me_peak$mean_excess_eur)`</span> at a threshold of <span class="in">`r eur_k(me_peak$threshold_eur)`</span> to <span class="in">`r eur_k(me_at_u$mean_excess_eur)`</span> near <span class="in">`r eur_k(u)`</span>, then rises again. A falling mean excess is the signature of a negative ξ over that range. The fitted ξ does not settle on a plateau either: it is below zero between about <span class="in">`r eur_k(min(st_low$threshold_eur))`</span> and <span class="in">`r eur_k(max(st_low$threshold_eur))`</span>, rises to <span class="in">`r num2(st_peak$xi)`</span> near <span class="in">`r eur_k(st_peak$threshold_eur)`</span>, and drifts down to <span class="in">`r num2(st_last$xi)`</span> at <span class="in">`r eur_k(st_last$threshold_eur)`</span>.</span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a>The threshold of <span class="in">`r eur(u)`</span> is kept as the default, leaving <span class="in">`r n_u`</span> exceedances. It is a judgment, not a result. It also sits close to the <span class="in">`r eur_k(params$generator$tail_scale_eur)`</span> gross loss at which the generator's heavy-tailed component begins, something an analyst with real data would not know. The table shows what other reasonable choices would give.</span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-threshold-sensitivity</span></span>
+<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "GPD Results by Threshold (single-loss VaR and ES)"</span></span>
+<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a>sensitivity <span class="sc">|&gt;</span></span>
+<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">level =</span> <span class="fu">level_label</span>(confidence_level)) <span class="sc">|&gt;</span></span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>confidence_level) <span class="sc">|&gt;</span></span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> level, <span class="at">values_from =</span> <span class="fu">c</span>(VaR, ES), <span class="at">names_vary =</span> <span class="st">"slowest"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a>    <span class="at">Threshold =</span> <span class="fu">eur</span>(threshold_eur), <span class="at">Exceedances =</span> n_exceedances,</span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">ξ (95% CI)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste0</span>(<span class="fu">num2</span>(xi), <span class="st">" ("</span>, <span class="fu">num2</span>(xi_lo), <span class="st">" to "</span>, <span class="fu">num2</span>(xi_hi), <span class="st">")"</span>),</span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">σ</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur</span>(sigma),</span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">VaR 99%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">VaR_99%</span><span class="st">`</span>), <span class="st">`</span><span class="at">ES 99%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">ES_99%</span><span class="st">`</span>),</span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">VaR 99.9%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">VaR_99.9%</span><span class="st">`</span>), <span class="st">`</span><span class="at">ES 99.9%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">ES_99.9%</span><span class="st">`</span>),</span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">VaR 99.95%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">VaR_99.95%</span><span class="st">`</span>), <span class="st">`</span><span class="at">ES 99.95%</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_k</span>(<span class="st">`</span><span class="at">ES_99.95%</span><span class="st">`</span>)</span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>()</span>
+<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a>sens999 <span class="ot">&lt;-</span> <span class="fu">filter</span>(sensitivity, confidence_level <span class="sc">==</span> <span class="fl">0.999</span>)</span>
+<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a>Across these thresholds the 99.9% single-loss VaR ranges from <span class="in">`r eur_k(min(sens999$VaR))`</span> to <span class="in">`r eur_k(max(sens999$VaR))`</span>.</span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Patrick Lefler ⦁ <a href="./license.html">MIT License</a> ⦁ Built with R &amp; Quarto</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

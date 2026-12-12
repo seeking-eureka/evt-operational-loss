@@ -47,9 +47,19 @@ make test
 
 ```
 evt-operational-loss/
-├── index.qmd               # The report
+├── index.qmd               # Overview page
+├── data.qmd                # Loss register and threshold
+├── models.qmd              # GPD fit and model comparison
+├── capital.qmd             # Repeated sampling, annual loss, regulation
+├── reproducibility.qmd     # Rebuild steps, limitations, session information
+├── license.qmd             # Footer license page
 ├── params.yaml             # Every parameter and seed
-├── R/models.R              # Fitting and tail-measure functions
+├── R/
+│   ├── 00_setup.R          # Shared by every page
+│   ├── models.R            # Fitting and tail-measure functions
+│   └── repro_env.R         # Environment table
+├── assets/                 # Logo and favicon
+├── theme.scss
 ├── scripts/
 │   ├── dgp.py              # Data-generating process
 │   ├── generate_losses.py  # Loss register
@@ -69,7 +79,7 @@ evt-operational-loss/
 
 ## License
 
-MIT License. See [license.md](license.md).
+MIT License. See [LICENSE](LICENSE).
 
 ## Contact
 

@@ -7,4 +7,4 @@ data/sim_losses.csv.gz
 
 /.quarto/
 **/*.quarto_ipynb
-docs/output/
+docs/search.json

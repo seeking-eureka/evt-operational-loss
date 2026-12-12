@@ -1,0 +1,20 @@
+/*-- scss:rules --*/
+
+/* Sidebar header holds only the logo: full sidebar width, keep aspect ratio */
+#quarto-sidebar .sidebar-header { padding: 0 0 0.5rem 0; }
+#quarto-sidebar .sidebar-logo-link { display: block; }
+#quarto-sidebar .sidebar-logo {
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  height: auto;
+  padding: 0;
+}
+
+#quarto-sidebar .sidebar-menu-container::before {
+  content: "In this project";
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0.3rem 0 0.4rem;
+}
