@@ -1,0 +1,120 @@
+---
+title: "Capital"
+subtitle: "The Tail You Cannot Fit: repeated sampling, annual loss and regulation"
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+source("R/00_setup.R")
+
+# The text below states these directions. If new data reverse one, the render
+# stops so the text is rewritten rather than left wrong.
+stopifnot(
+  "GPD median no longer below truth in repeated sampling" = simq("GPD", "VaR")$median < simq("GPD", "VaR")$truth,
+  "LN-full no longer overstates in repeated sampling" = simq("LN-full", "VaR")$q05 > simq("LN-full", "VaR")$truth,
+  "LN-trunc no longer mostly understates" = simq("LN-trunc", "VaR")$share_below > 0.9,
+  "aggregate ordering changed" = agg("LN-trunc")$VaR < agg("Spliced GPD")$VaR &
+    agg("LN-full")$VaR > agg("Spliced GPD")$VaR,
+  "aggregate interval coverage changed" = agg("LN-trunc")$VaR_hi < agg("True (generator)")$VaR &
+    agg("LN-full")$VaR_lo > agg("True (generator)")$VaR &
+    agg("Spliced GPD")$VaR_lo < agg("True (generator)")$VaR &
+    agg("Spliced GPD")$VaR_hi > agg("True (generator)")$VaR,
+  "GPD no longer most often within 25%" = simq("GPD", "VaR")$share_within_25 ==
+    max(filter(sim_summary, measure == "VaR", confidence_level == 0.999)$share_within_25),
+  "ES no longer harder than VaR" = simq("GPD", "ES")$share_within_25 < simq("GPD", "VaR")$share_within_25 &
+    simq("Historical simulation", "ES")$share_within_25 <
+      simq("Historical simulation", "VaR")$share_within_25,
+  "shortcut no longer below simulation" = all(
+    with(filter(aggregate_t, !is.na(single_loss_mean_corrected)), single_loss_mean_corrected < VaR)),
+  "no estimate is more than double the truth" =
+    any(filter(sim, model == "GPD", measure == "VaR", confidence_level == 0.999)$estimate >
+          2 * simq("GPD", "VaR")$truth)
+)
+```
+
+This page asks how far one register can be trusted, moves from a single loss to a full year, and places the result in the regulatory framework. The methods are those on the [Models page](models.qmd#sec-severity): a Generalized Pareto Distribution (GPD) for large losses, a log-normal fitted to all losses (LN-full), a log-normal fitted below the threshold with the cut-off accounted for (LN-trunc), and historical simulation. VaR is Value-at-Risk and ES is Expected Shortfall.
+
+## What Another Five Years Might Have Shown {#sec-sampling}
+
+One register is one draw. To separate a method's habits from the luck of this dataset, the same generator produced `r comma(params$sampling_study$datasets)` further five-year registers, and each method was refitted to every one.
+
+```{r}
+#| label: fig-sampling
+#| fig-cap: "Error Against the True 99.9% Value Across Repeated Registers (boxes: middle half; whiskers to 1.5 box widths)"
+#| fig-height: 5
+
+sim |>
+  filter(confidence_level == 0.999, is.finite(estimate)) |>
+  left_join(filter(oracle, quantity %in% c("VaR", "ES")),
+            join_by(measure == quantity, confidence_level)) |>
+  mutate(error = estimate / value - 1,
+         model = factor(model, rev(c("GPD", "LN-full", "LN-trunc", "Historical simulation"))),
+         measure = factor(measure, c("VaR", "ES"))) |>
+  ggplot(aes(error, model)) +
+  geom_vline(xintercept = 0, color = brand$ink, linetype = "dashed") +
+  geom_boxplot(fill = brand$fill, color = brand$accent, outlier.size = 0.6) +
+  facet_wrap(vars(measure)) +
+  scale_x_continuous(labels = label_percent()) +
+  coord_cartesian(xlim = c(-0.8, 2.5)) +
+  labs(x = "Estimate relative to the truth (axis cut at +250%)", y = NULL) +
+  theme_brand()
+```
+
+**How to read the plot.** Each box summarizes one method's errors over all the simulated registers. Zero, the dashed line, means an exact hit; right of it is too high, left too low. The box holds the middle half of results, its inner line is the typical (median) result, and dots are unusual cases. The left panel is VaR, the right ES.
+
+**What the plot tells you.** The log-normal boxes are narrow but sit away from zero: LN-full too high, LN-trunc too low. That is a built-in error, which more data of the same kind would not be expected to remove. The GPD and historical simulation sit nearer zero but spread widely, with some estimates more than double the truth. Any single register can mislead.
+
+```{r}
+#| label: tbl-sampling
+#| tbl-cap: "Repeated-Sampling Results at the 99.9th Percentile (single loss)"
+
+sim_summary |>
+  filter(confidence_level == 0.999) |>
+  arrange(desc(measure), model) |>
+  transmute(
+    Measure = measure, Model = model, `True value` = eur_k(truth),
+    `Median estimate` = eur_k(median), `5th–95th percentile` = paste0(eur_k(q05), "–", eur_k(q95)),
+    `Below truth` = pct0(share_below), `Within ±25% of truth` = pct0(share_within_25)
+  ) |>
+  house_table()
+```
+
+**How to read the table.** This puts numbers on the 99.9% errors pictured above. For each measure and method it gives the true value, the typical (median) estimate, the range holding the middle 90% of estimates, how often the estimate was too low, and how often it came within a quarter of the truth.
+
+**What the table tells you.** The GPD leans low: its typical VaR is `r vs(simq('GPD', 'VaR')$median / simq('GPD', 'VaR')$truth)` the truth and it falls short in `r pct0(simq('GPD', 'VaR')$share_below)` of registers. Even so, it lands within 25% more often (`r pct0(simq('GPD', 'VaR')$share_within_25)`) than the other methods. ES is harder to estimate than VaR for the GPD and historical simulation.
+
+The GPD's own uncertainty ranges held up reasonably well: the 95% interval contained the true 99.9% value in `r pct0(chk("VaR")$covered)` of registers for VaR and `r pct0(chk("ES")$covered)` for ES. The GPD also came out above LN-full in only `r pct0(chk("VaR")$gpd_above_ln_full)` of registers and above LN-trunc in `r pct0(chk("VaR")$gpd_above_ln_trunc)`, so “extreme value methods give higher figures” is not a general rule.
+
+## Annual Aggregate Loss {#sec-capital}
+
+Economic capital for operational risk concerns the total loss in a **year**, not the size of one event. Each simulated year draws a random number of events (Poisson, `r comma(rate)` on average) and a size for each. The GPD version splices observed losses below the threshold to the fitted tail above it. The table shows the *annual 99.9% aggregate loss (illustrative economic capital)*.
+
+```{r}
+#| label: tbl-aggregate
+#| tbl-cap: "Annual 99.9% Aggregate Loss (Illustrative Economic Capital)"
+
+aggregate_t |>
+  transmute(
+    Model = model, `Mean annual loss` = eur_m(mean_annual_loss),
+    `99.9% aggregate (95% interval)` = if_else(
+      is.na(VaR_lo), eur_m(VaR), paste0(eur_m(VaR), " (", eur_m(VaR_lo), "–", eur_m(VaR_hi), ")")),
+    `99.9% ES` = eur_m(ES),
+    `One-loss shortcut, mean-corrected` = if_else(
+      is.na(single_loss_mean_corrected), "–", eur_m(single_loss_mean_corrected))
+  ) |>
+  house_table()
+```
+
+**How to read the table.** Each row is one way of simulating a full year of losses. The columns give the average year's total, the total exceeded in only one year in a thousand with its 95% interval, the average of the years beyond that, and a quicker textbook approximation [@boecker2005] used as a cross-check. Intervals come from `r params$aggregate$bootstrap_reps` refits on resampled data.
+
+**What the table tells you.** The GPD-based figure, `r eur_m(agg('Spliced GPD')$VaR)`, is `r vs(agg('Spliced GPD')$VaR / agg('True (generator)')$VaR)` the true `r eur_m(agg('True (generator)')$VaR)`, and its interval contains it. LN-full's interval lies wholly above the truth and LN-trunc's wholly below. The shortcut runs lower than the simulation. The intervals ignore doubts about the model and threshold, so real uncertainty is wider.
+
+## Regulatory Context {#sec-regulation}
+
+Since 1 January 2025, CRR3 has set the EU Pillar 1 operational risk requirement equal to the business indicator component [@crr3, Article 312]. The Advanced Measurement Approach is gone. The Basel standard allows loss history to scale the requirement through an internal loss multiplier [@ope25]; the EU does not apply it, which is equivalent to fixing the multiplier at one. **An institution's loss history therefore has no effect on its Pillar 1 operational risk requirement**, although larger institutions must still collect and report loss data.
+
+That leaves loss modeling to Pillar 2 and the Internal Capital Adequacy Assessment Process (ICAAP), where the institution is expected to assess its own material risks with its own methods [@ecbicaap], and where supervisors may require additional capital after review. This is where a tail analysis matters. A committee relying on the Pillar 1 figure alone has not tested it against its own register.
+
+The figures here are illustrative. NexaCore has no business indicator, so no Pillar 1 amount is computed or compared.

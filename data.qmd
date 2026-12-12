@@ -1,0 +1,155 @@
+---
+title: "Data"
+subtitle: "The Tail You Cannot Fit: the loss register and the tail threshold"
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+source("R/00_setup.R")
+
+by_type <- register |>
+  summarise(n_events = n(), total_loss = sum(net_loss_eur), .by = basel_event_type)
+top_count <- slice_max(by_type, n_events, n = 1)
+top_total <- slice_max(by_type, total_loss, n = 1)
+sens99 <- filter(sensitivity, confidence_level == 0.99)
+sens999 <- filter(sensitivity, confidence_level == 0.999)
+
+# The notes below state these directions; the render stops if one reverses.
+stopifnot(
+  top_count$basel_event_type != top_total$basel_event_type,
+  diff(range(sens999$VaR)) > 3 * diff(range(sens99$VaR))
+)
+```
+
+This page describes the losses being modeled and where the tail is taken to start. The method is Peaks-Over-Threshold (POT): losses above a threshold are modeled with a Generalized Pareto Distribution (GPD). Tail results are reported as Value-at-Risk (VaR), the level a loss exceeds with a given small probability, and Expected Shortfall (ES), the average loss beyond it.
+
+## Operational Loss Data: NexaCore's Register {#sec-data}
+
+The register covers `r params$generator$n_years` years (2020–2024), about `r comma(rate)` events a year, classified under the Basel II taxonomy of seven event types. The data are synthetic and the euro amounts are illustrative; NexaCore's scale is not calibrated to any real institution.
+
+```{r}
+#| label: tbl-loss-summary
+#| tbl-cap: "NexaCore Operational Losses by Basel Event Type, 2020–2024"
+
+register |>
+  summarise(
+    n_events = n(), median_loss = median(net_loss_eur),
+    mean_loss = mean(net_loss_eur), total_loss = sum(net_loss_eur),
+    .by = basel_event_type
+  ) |>
+  arrange(desc(total_loss)) |>
+  house_table(
+    digits = 0, format.args = list(big.mark = ","),
+    col.names = c("Basel Event Type", "Events (n)", "Median Loss (€)", "Mean Loss (€)", "Total Loss (€)")
+  )
+```
+
+**How to read the table.** Each row is one type of loss event, using the standard banking categories. The columns give how many events there were, the middle-sized loss (median), the average loss (mean) and the total lost over five years. Amounts are net of recoveries. Rows are sorted by total, largest first.
+
+**What the table tells you.** The most frequent type is not the costliest. `r top_count$basel_event_type` has the most events (`r top_count$n_events`), but `r top_total$basel_event_type` has the largest total (`r eur_m(top_total$total_loss)`). Averages well above medians show that a few large losses pull each category up. These are synthetic figures, so the ranking says nothing about real institutions.
+
+```{r}
+#| label: fig-loss-histogram
+#| fig-cap: "Empirical Loss Distribution with Two Log-Normal Fits (log scale)"
+#| fig-height: 5.5
+
+x_range <- range(register$net_loss_eur)
+
+# Density per log10 unit, to match a histogram drawn on a log10 axis
+ln_curve <- function(m, upper) {
+  fit <- filter(ln_params, model == m)
+  tibble(model = m, x = 10^seq(log10(x_range[1]), log10(upper), length.out = 200)) |>
+    mutate(density = dlnorm(x, fit$meanlog, fit$sdlog) * x * log(10))
+}
+# The truncated fit is conditional on a loss being below u, so it is rescaled to
+# the observed share of such losses
+trunc_fit <- filter(ln_params, model == "LN-trunc")
+curves <- bind_rows(
+  ln_curve("LN-full", x_range[2]),
+  ln_curve("LN-trunc", u) |>
+    mutate(density = density * (1 - n_u / n_tot) / plnorm(u, trunc_fit$meanlog, trunc_fit$sdlog))
+)
+
+ggplot(register, aes(net_loss_eur)) +
+  geom_histogram(aes(y = after_stat(density)),
+                 bins = 39,
+                 fill = brand$fill, color = brand$muted) +
+  geom_line(data = curves, aes(x, density, color = model, linetype = model), linewidth = 0.9) +
+  geom_vline(xintercept = u, color = brand$ink, linetype = "dotted") +
+  scale_x_log10(labels = label_comma()) +
+  scale_color_manual(values = c("LN-full" = brand$ink, "LN-trunc" = brand$accent)) +
+  labs(x = "Net loss (EUR, log scale)", y = "Density", color = NULL, linetype = NULL,
+       caption = paste0("LN-full: fitted to every loss. LN-trunc: fitted to losses up to ", eur(u),
+                        " (dotted line), allowing for the cut-off.")) +
+  theme_brand()
+```
+
+**How to read the plot.** Bars show how losses are spread by size. The horizontal axis is on a log scale, so each labelled step is ten times the last. The two curves are bell-shaped (log-normal) descriptions of the losses: the solid one uses every loss, the dashed one only losses below the dotted threshold line.
+
+**What the plot tells you.** Most losses cluster around `r eur_k(median(register$net_loss_eur))`. A second hump appears just above the threshold, where the data generator's large-loss component begins. Neither single curve can follow it. A curve that looks reasonable for everyday losses can therefore be badly wrong about rare, expensive ones, which matter most for capital.
+
+## Why a Good Fit in the Middle Says Little About the Tail {#sec-theory}
+
+A log-normal distribution is what results when a quantity is the product of many small, independent effects. Operational losses need not arise that way. A mis-keyed payment and a large external fraud are produced by different mechanisms. When a register mixes mechanisms, a single distribution is fitted mostly to the routine losses, because that is where most of the observations are, and a good fit there does not show that the far tail is right. NexaCore's register is such a mixture by construction.
+
+This does not make the log-normal "thin-tailed". It has a heavy tail in the technical sense (it is subexponential), although in extreme value terms it belongs to the Gumbel domain, where the shape parameter ξ equals zero.
+
+The Pickands–Balkema–de Haan theorem [@balkema1974; @pickands1975] gives the case for treating the tail separately. For any loss distribution in the domain of attraction of an extreme value distribution, the excesses over a threshold are increasingly well approximated by a GPD as the threshold rises toward the upper end of the distribution [@coles2001; @embrechts1997]. It is a limit result. It does not say that any particular threshold in a finite sample is high enough, and for log-normal data the approach to the limit is slow. A positive fitted ξ from a modest sample therefore does not by itself rule out a log-normal tail.
+
+The shape parameter ξ summarizes the tail. At ξ = 0 the excesses are exponential. Above zero the tail decays as a power law, leaving much more probability on very large losses.
+
+## Threshold Selection {#sec-threshold}
+
+POT needs a threshold above which the GPD is treated as valid. Set it too low and ordinary losses contaminate the tail; set it too high and too few exceedances remain.
+
+```{r}
+#| echo: false
+me_window <- filter(mep, threshold_eur >= 25000, threshold_eur <= u)
+me_peak <- slice_max(me_window, mean_excess_eur, n = 1)
+me_at_u <- slice_min(mep, abs(threshold_eur - u), n = 1)
+st_low <- filter(stability, threshold_eur >= 25000, threshold_eur <= 55000)
+st_peak <- slice_max(stability, xi, n = 1)
+st_last <- slice_max(stability, threshold_eur, n = 1)
+stopifnot(me_at_u$mean_excess_eur < me_peak$mean_excess_eur,
+          all(st_low$xi < 0), st_peak$threshold_eur > u - 5000, st_last$xi < st_peak$xi)
+```
+
+```{r}
+#| label: fig-mep-stability
+#| fig-cap: "Mean Excess Plot and Shape Parameter Stability"
+
+knitr::include_graphics("output/mep_stability_panel.png")
+```
+
+**How to read the plot.** Each point tries a different threshold. On the left, the vertical axis is the average amount by which losses exceed that threshold. On the right, it is the fitted tail shape ξ, where higher values mean very large losses are more likely. Shading shows 95% uncertainty, and the dashed line marks the chosen threshold.
+
+**What the plot tells you.** Neither picture gives a clean answer. The average excess falls from `r eur_k(me_peak$mean_excess_eur)` to `r eur_k(me_at_u$mean_excess_eur)` as the threshold approaches `r eur_k(u)`, then rises again. The shape is below zero around `r eur_k(min(st_low$threshold_eur))`–`r eur_k(max(st_low$threshold_eur))`, peaks at `r num2(st_peak$xi)` and then eases. A stable, flat stretch would have made the choice easy; there is none.
+
+
+The threshold of `r eur(u)` is kept as the default, leaving `r n_u` exceedances. It is a judgment, not a result. It also sits close to the `r eur_k(params$generator$tail_scale_eur)` gross loss at which the generator's heavy-tailed component begins, something an analyst with real data would not know. The table shows what other reasonable choices would give.
+
+```{r}
+#| label: tbl-threshold-sensitivity
+#| tbl-cap: "GPD Results by Threshold (single-loss VaR and ES)"
+
+sensitivity |>
+  mutate(level = level_label(confidence_level)) |>
+  select(-confidence_level) |>
+  pivot_wider(names_from = level, values_from = c(VaR, ES), names_vary = "slowest") |>
+  transmute(
+    Threshold = eur(threshold_eur), Exceedances = n_exceedances,
+    `ξ (95% CI)` = paste0(num2(xi), " (", num2(xi_lo), " to ", num2(xi_hi), ")"),
+    `σ` = eur(sigma),
+    `VaR 99%` = eur_k(`VaR_99%`), `ES 99%` = eur_k(`ES_99%`),
+    `VaR 99.9%` = eur_k(`VaR_99.9%`), `ES 99.9%` = eur_k(`ES_99.9%`),
+    `VaR 99.95%` = eur_k(`VaR_99.95%`), `ES 99.95%` = eur_k(`ES_99.95%`)
+  ) |>
+  house_table()
+```
+
+**How to read the table.** Each row repeats the tail analysis with a different threshold. Exceedances are the losses above it. ξ and σ describe the shape and spread of the fitted tail, with a 95% confidence interval (CI) for ξ. VaR columns give a single loss exceeded with a small probability; ES columns give the average loss beyond that point.
+
+**What the table tells you.** The threshold hardly matters at the 99% level, where VaR stays between `r eur_k(min(sens99$VaR))` and `r eur_k(max(sens99$VaR))`. It matters much more further out: 99.9% VaR ranges from `r eur_k(min(sens999$VaR))` to `r eur_k(max(sens999$VaR))`. A committee should therefore ask which threshold produced a tail figure and what the neighboring choices would have given.
+

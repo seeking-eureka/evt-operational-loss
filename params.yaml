@@ -1,0 +1,43 @@
+# Every setting that drives the results. All values are ASSUMPTIONS about a
+# synthetic institution; none is calibrated to a real loss database.
+generator:
+  seed: 42                  # main random stream
+  tail_seed: 99             # second stream, Pareto draws only
+  n_events: 500             # range tried: not varied
+  date_start: "2020-01-02"
+  date_end: "2024-12-31"
+  n_years: 5
+  bulk_fraction: 0.85       # fixed allocation: 425 bulk and 75 tail events
+  bulk_median_eur: 12000    # log-normal median of bulk gross losses
+  bulk_sigma: 1.10          # log-scale standard deviation
+  bulk_floor_eur: 500
+  tail_pareto_b: 2.857      # Pareto index, implies shape xi = 1/b = 0.35
+  tail_scale_eur: 80000     # smallest gross tail loss
+  bulk_recovery: [0.05, 0.25]
+  tail_recovery: [0.00, 0.10]
+
+analysis:
+  confidence_levels: [0.99, 0.999, 0.9995]
+  threshold_eur: 75000      # default threshold; see sensitivity grid
+  threshold_grid: [50000, 60000, 70000, 75000, 80000, 90000, 100000]
+  return_periods_years: [0.5, 1, 2, 5, 10, 20, 50, 100]
+  interval_level: 0.95
+  bootstrap_reps: 2000      # log-normal and historical-simulation intervals
+  gof_reps: 2000            # goodness-of-fit p-values and plot envelopes
+  seed: 2026
+
+aggregate:
+  years: 200000             # simulated years per severity model
+  level: 0.999
+  bootstrap_reps: 200       # parameter-uncertainty refits
+  bootstrap_years: 20000    # simulated years per refit
+  seed: 3001
+
+oracle:
+  draws: 4000000            # single-event draws from the true generator
+  aggregate_years: 200000
+  seed: 7001
+
+sampling_study:
+  datasets: 500             # fresh five-year registers from the same generator
+  seed: 9001

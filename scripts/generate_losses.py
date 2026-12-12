@@ -3,19 +3,24 @@ generate_losses.py
 ------------------
 Synthetic operational loss register for NexaCore Financial Technologies.
 Produces two CSV outputs:
-  - data/loss_register.csv         (~500 loss events, 2020-2024)
+  - data/loss_register.csv         (500 loss events, 2020-2024)
   - data/threshold_diagnostics.csv (mean excess plot values across candidate thresholds)
 
 Architecture
 ------------
-Loss severity is a two-component mixture:
-  Bulk component  (~85% of events): log-normal, calibrated to everyday operational losses
-  Tail component  (~15% of events): Pareto, calibrated to produce GPD shape xi ~ 0.3-0.4
+Loss severity is a two-component mixture with a FIXED allocation:
+  Bulk component  (425 of 500 events): log-normal everyday operational losses
+  Tail component  (75 of 500 events):  Pareto, shape xi = 1/2.857 = 0.35
+Settings live in params.yaml; the sampling code lives in scripts/dgp.py and is
+shared with the oracle and the sampling study.
 
-This mixture ensures the log-normal fit to the full register visibly underfits the right
-tail — the central visual argument of the document.
+Event dates are independent and uniform over the period, so the data contain no
+loss clustering.
 
-Basel II event type frequency allocation:
+Randomness uses two seeded streams: numpy default_rng(42) for everything except
+the Pareto gross losses, which use numpy RandomState(99).
+
+Basel II event type frequency allocation (bulk events):
   Execution / Delivery / Process Management : 35%
   External Fraud                             : 20%
   Clients / Products / Business Practices   : 15%
@@ -24,50 +29,28 @@ Basel II event type frequency allocation:
   Employment Practices                       :  6%
   Damage to Physical Assets                  :  4%
 
-All randomness seeded at 42 for reproducibility.
-
 Author : Patrick Lefler
-Project: The Tail You Cannot Fit — EVT for Operational Loss Capital Estimation
+Project: The Tail You Cannot Fit
 """
 
 import os
 import numpy as np
 import pandas as pd
-from scipy import stats
 from datetime import date, timedelta
 
+from dgp import draw_register, load_params
+
 # ---------------------------------------------------------------------------
-# 0. Seed and output directory
+# 0. Settings, seeds and output directory
 # ---------------------------------------------------------------------------
-RNG = np.random.default_rng(42)
+G = load_params()["generator"]
+RNG = np.random.default_rng(G["seed"])
+TAIL_RNG = np.random.RandomState(G["tail_seed"])
 os.makedirs("data", exist_ok=True)
 
-# ---------------------------------------------------------------------------
-# 1. Configuration
-# ---------------------------------------------------------------------------
-N_EVENTS       = 500
-DATE_START     = date(2020, 1, 2)
-DATE_END       = date(2024, 12, 31)
-
-# Mixture proportions
-BULK_FRAC      = 0.85
-TAIL_FRAC      = 0.15
-
-# Bulk component: log-normal
-# ln(X) ~ N(mu, sigma) => median = exp(mu), mean = exp(mu + sigma^2/2)
-# Target: median gross loss ~ EUR 12,000; moderate right skew
-BULK_LOGNORM_MU    = np.log(12_000)   # log-scale mean  => median EUR 12,000
-BULK_LOGNORM_SIGMA = 1.10             # log-scale SD    => mean  ~ EUR 27,000
-
-# Tail component: Pareto (scipy parameterisation: Pareto(b) where b = 1/xi)
-# Target xi ~ 0.35 => b = 1/0.35 ~ 2.857
-# Scale (x_min) set so tail losses start above EUR 80,000
-TAIL_PARETO_B      = 2.857            # shape (1/xi)
-TAIL_PARETO_SCALE  = 80_000          # minimum tail loss (EUR)
-
-# Recovery rate: bulk losses recover 5-25%, tail losses recover 0-10%
-BULK_RECOVERY_LO,  BULK_RECOVERY_HI  = 0.05, 0.25
-TAIL_RECOVERY_LO,  TAIL_RECOVERY_HI  = 0.00, 0.10
+N_EVENTS   = G["n_events"]
+DATE_START = date.fromisoformat(G["date_start"])
+DATE_END   = date.fromisoformat(G["date_end"])
 
 # Basel II event types and their frequency weights
 BASEL_TYPES = [
@@ -105,58 +88,18 @@ TAIL_BASEL_OVERWEIGHTS = {
 TAIL_BASEL_WEIGHTS = np.array([TAIL_BASEL_OVERWEIGHTS[t] for t in BASEL_TYPES])
 
 # ---------------------------------------------------------------------------
-# 2. Generate event dates (uniformly distributed over range, then sorted)
+# 2-5. Dates, component membership, gross losses and recoveries (see dgp.py)
 # ---------------------------------------------------------------------------
-total_days = (DATE_END - DATE_START).days
-day_offsets = np.sort(RNG.integers(0, total_days, size=N_EVENTS))
-event_dates = [DATE_START + timedelta(days=int(d)) for d in day_offsets]
+draws = draw_register(G, RNG, TAIL_RNG)
 
-# ---------------------------------------------------------------------------
-# 3. Assign component membership
-# ---------------------------------------------------------------------------
-n_bulk = int(np.round(N_EVENTS * BULK_FRAC))
-n_tail = N_EVENTS - n_bulk
-
-component = np.array(["bulk"] * n_bulk + ["tail"] * n_tail)
-RNG.shuffle(component)
-
-# ---------------------------------------------------------------------------
-# 4. Sample gross losses
-# ---------------------------------------------------------------------------
-gross_losses = np.empty(N_EVENTS)
+event_dates = [DATE_START + timedelta(days=int(d)) for d in draws["day_offsets"]]
+component        = draws["component"]
+gross_losses     = draws["gross"]
+recovery_amounts = draws["recovery"]
+net_losses       = draws["net"]
 
 bulk_idx = np.where(component == "bulk")[0]
 tail_idx = np.where(component == "tail")[0]
-
-# Bulk: log-normal
-bulk_raw = RNG.lognormal(mean=BULK_LOGNORM_MU, sigma=BULK_LOGNORM_SIGMA, size=len(bulk_idx))
-# Floor at EUR 500 (minimum recordable loss)
-bulk_raw = np.maximum(bulk_raw, 500.0)
-gross_losses[bulk_idx] = np.round(bulk_raw, 2)
-
-# Tail: Pareto (scipy: pareto.rvs(b, scale=scale) => X ~ scale * (1 + Pareto(b))
-# scipy.stats.pareto(b, loc=0, scale=s) gives X >= s with P(X>x) = (s/x)^b
-tail_raw = stats.pareto.rvs(
-    b=TAIL_PARETO_B,
-    scale=TAIL_PARETO_SCALE,
-    size=len(tail_idx),
-    random_state=np.random.RandomState(seed=99)   # deterministic secondary seed
-)
-gross_losses[tail_idx] = np.round(tail_raw, 2)
-
-# ---------------------------------------------------------------------------
-# 5. Sample recovery amounts
-# ---------------------------------------------------------------------------
-recovery_rates = np.empty(N_EVENTS)
-
-bulk_rec_rates = RNG.uniform(BULK_RECOVERY_LO, BULK_RECOVERY_HI, size=len(bulk_idx))
-tail_rec_rates = RNG.uniform(TAIL_RECOVERY_LO, TAIL_RECOVERY_HI, size=len(tail_idx))
-
-recovery_rates[bulk_idx] = bulk_rec_rates
-recovery_rates[tail_idx] = tail_rec_rates
-
-recovery_amounts = np.round(gross_losses * recovery_rates, 2)
-net_losses       = np.round(gross_losses - recovery_amounts, 2)
 
 # ---------------------------------------------------------------------------
 # 6. Assign Basel event types
@@ -183,7 +126,7 @@ loss_register = pd.DataFrame({
     "gross_loss_eur":  gross_losses,
     "recovery_eur":    recovery_amounts,
     "net_loss_eur":    net_losses,
-    "component":       component,   # kept for validation; not used in document
+    "component":       component,   # true generator label, used only for validation
 })
 
 # ---------------------------------------------------------------------------
@@ -279,5 +222,4 @@ print("=" * 60)
 print("  data/loss_register.csv         rows:", len(loss_register))
 print("  data/threshold_diagnostics.csv rows:", len(threshold_diagnostics))
 print()
-print("Next step: run compute_evt.R to fit GPD and produce gpd_fit.csv")
-print("           and capital_comparison.csv")
+print("Next step: Rscript scripts/compute_evt.R")

@@ -1,54 +1,85 @@
 # The Tail You Cannot Fit
 
-> Extreme Value Theory and Operational Loss Capital Estimation
+> Extreme Value Theory and Operational Loss Tail Estimation
 
 Author: Patrick Lefler
 
-Published: 2026-06-17
+Published: 2026-06-17 (revised December 2026)
 
-Rendered: https://patrick-lefler.github.io/rQuarto_EVT_operational_loss_2026-06-17/
+Rendered: https://seeking-eureka.com/evt-operational-loss/
 
 ## Project Introduction
 
-> Quantifies how much a log-normal capital model understates operational loss tail risk versus a Generalized Pareto fit, using NexaCore's loss register.
+> How much of an operational loss tail figure comes from the data, and how much from modeling choices? A synthetic five-year register, scored against its known generator.
 
 ## Overview
 
-This project applies the Peaks-Over-Threshold method from Extreme Value Theory to a synthetic operational loss register for NexaCore Financial Technologies, fitting a Generalized Pareto Distribution to losses exceeding a threshold selected via mean excess and shape-parameter stability diagnostics. The resulting Value-at-Risk and Expected Shortfall estimates, at the 99th, 99.9th, and 99.95th percentiles, are compared against a log-normal benchmark fit to sub-threshold losses and against historical simulation. The intended outcome for decision-makers is a concrete, euro-denominated answer to a question most capital models never test directly: how much does the choice of loss distribution change the capital figure a CRO or capital adequacy committee relies on.
+A Generalized Pareto Distribution fitted to losses over a threshold (Peaks-Over-Threshold) is compared with log-normal fits and historical simulation, for a single loss and for the annual aggregate. NexaCore Financial Technologies is fictional and all euro amounts are illustrative.
 
-## Tech Stack
+The December 2026 revision replaces the June 2026 findings. The log-normal benchmark could not see the large losses, the GPD fit had stopped short of the maximum likelihood solution, and a block-maxima cross-check was misdescribed.
 
-* **Language:** Polyglot (R, Python)
-* **Framework:** [Quarto](https://quarto.org/)
-* **Primary Libraries:** R — `evd`, `POT`, `fitdistrplus`, `tidyverse`, `ggplot2`, `patchwork`, `kableExtra`. Python — `scipy`, `numpy`, `pandas`
-* **Deployment/Output:** Self-contained HTML report
+## Key Findings
+
+99.9th percentile, single loss (true value €474k):
+
+| Model | VaR | 95% interval |
+|---|---|---|
+| GPD | €443k | €293k–€1,103k |
+| LN-full | €894k | €678k–€1,180k |
+| LN-trunc | €369k | €253k–€541k |
+| Historical simulation | €344k | €254k–€377k |
+
+- Across 500 fresh registers the GPD's median estimate was 11% below the truth, and it was within ±25% of the truth 59% of the time. LN-full always overstated; LN-trunc usually understated.
+- Annual 99.9% aggregate loss: spliced GPD €5.59m, LN-full €8.29m, LN-trunc €3.75m, true €6.08m.
+
+## Reproduce
+
+Requires R 4.5.2, Python 3.14 and Quarto 1.8.26. From the repository root:
+
+```bash
+Rscript -e 'renv::restore()'
+make venv     # creates .venv from requirements.txt
+make all      # data, model fits, sampling study, render
+make test
+```
 
 ## Repository Structure
 
 ```
 evt-operational-loss/
-├── data/                       # Synthetic loss register and all derived EVT outputs
+├── index.qmd               # Overview page
+├── data.qmd                # Loss register and threshold
+├── models.qmd              # GPD fit and model comparison
+├── capital.qmd             # Repeated sampling, annual loss, regulation
+├── reproducibility.qmd     # Rebuild steps, limitations, session information
+├── license.qmd             # Footer license page
+├── params.yaml             # Every parameter and seed
+├── R/
+│   ├── 00_setup.R          # Shared by every page
+│   ├── models.R            # Fitting and tail-measure functions
+│   └── repro_env.R         # Environment table
+├── assets/                 # Logo and favicon
+├── theme.scss
 ├── scripts/
-│   ├── generate_losses.py      # Synthetic loss register generation
-│   └── compute_evt.R           # GPD/GEV fitting, capital comparison, diagnostic figures
-├── output/                     # Diagnostic PNGs and rendered HTML
-├── _brand.yml                  # Brand configuration
-├── _quarto.yml                 # Project configuration
-├── INSTRUCTIONS.md             # Project specification and decision log
-└── index.qmd                   # Main Quarto entry point
+│   ├── dgp.py              # Data-generating process
+│   ├── generate_losses.py  # Loss register
+│   ├── oracle_truth.py     # True tail values from the generator
+│   ├── compute_evt.R       # Fits, intervals, tests, aggregate, figures
+│   ├── sampling_losses.py  # Fresh registers
+│   ├── sampling_study.R    # Refits on each
+│   └── brand.R             # Plot colors from _brand.yml
+├── tests/testthat/         # Unit tests
+├── data/                   # Generated CSVs
+├── output/                 # Diagnostic PNGs
+├── docs/                   # Rendered site
+├── references.bib
+├── INSTRUCTIONS.md         # Specification and decision log
+└── Makefile
 ```
-
-## Key Findings
-
-> GPD-derived Value-at-Risk exceeds a conventional log-normal benchmark at every confidence level tested, by 110.6% at the 99th percentile, 63.0% at the 99.9th, and 52.0% at the 99.95th. The percentage gap narrows as confidence rises, but the euro gap holds roughly steady between €117,700 and €153,500 across all three levels, meaning the undercapitalization risk does not diminish where it matters most for regulatory capital adequacy.
-
-> The fitted shape parameter (ξ = 0.1195) places NexaCore's loss-generating process in the heavy-tailed Fréchet domain, though the standard error is wide enough that the confidence interval does not exclude zero — a direct, honest consequence of estimating tail behavior from 83 exceedances rather than thousands, and itself a finding rather than a limitation to hide.
-
-> Historical simulation's Expected Shortfall estimate flattens at the single largest loss in the register once required confidence exceeds what the sample can support, illustrating why an empirical method without a theoretical basis for extrapolation cannot function as a genuine tail risk model.
 
 ## License
 
-This project is licensed under the MIT License. See the LICENSE file for details.
+MIT License. See [LICENSE](LICENSE).
 
 ## Contact
 

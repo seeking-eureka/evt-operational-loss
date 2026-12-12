@@ -1,0 +1,501 @@
+event_date,business_line,basel_event_type,gross_loss_eur,recovery_eur,net_loss_eur,component
+2020-01-11,Payments & Settlement,Employment Practices,4514.21,989.52,3524.69,bulk
+2020-01-13,Corporate Banking,Execution / Delivery / Process Management,11102.37,644.5,10457.87,bulk
+2020-01-15,Retail Banking,Execution / Delivery / Process Management,17333.33,2425.39,14907.94,bulk
+2020-01-20,Corporate Banking,Execution / Delivery / Process Management,12694.42,2900.64,9793.78,bulk
+2020-01-27,Payments & Settlement,External Fraud,5169.72,1033.55,4136.17,bulk
+2020-02-03,Payments & Settlement,Internal Fraud,32301.37,8022.42,24278.95,bulk
+2020-02-03,Payments & Settlement,Business Disruption / System Failures,27065.52,4229.87,22835.65,bulk
+2020-02-06,Retail Banking,Business Disruption / System Failures,10067.31,1832.24,8235.07,bulk
+2020-02-10,Retail Banking,Execution / Delivery / Process Management,5851.5,646.57,5204.93,bulk
+2020-02-11,Asset Management,External Fraud,21937.06,5254.08,16682.98,bulk
+2020-02-12,Retail Banking,External Fraud,14756.41,1818.98,12937.43,bulk
+2020-02-12,Retail Banking,External Fraud,118214.78,1815.8,116398.98,tail
+2020-02-16,Corporate Banking,Execution / Delivery / Process Management,2439.92,482.38,1957.54,bulk
+2020-02-16,Payments & Settlement,Execution / Delivery / Process Management,11135.39,1454.59,9680.8,bulk
+2020-02-27,Retail Banking,Execution / Delivery / Process Management,16008.92,2599.27,13409.65,bulk
+2020-02-29,Retail Banking,Execution / Delivery / Process Management,4460.42,865.13,3595.29,bulk
+2020-03-05,Retail Banking,Clients / Products / Business Practices,14786.79,2244.44,12542.35,bulk
+2020-03-10,Payments & Settlement,Business Disruption / System Failures,2422.02,560.5,1861.52,bulk
+2020-03-10,Asset Management,Execution / Delivery / Process Management,52180.63,6984.91,45195.72,bulk
+2020-03-17,Technology & Operations,External Fraud,47354.02,8495.99,38858.03,bulk
+2020-03-21,Payments & Settlement,Business Disruption / System Failures,9089.66,1076.87,8012.79,bulk
+2020-03-23,Corporate Banking,Business Disruption / System Failures,17898.31,2355.98,15542.33,bulk
+2020-03-23,Asset Management,Business Disruption / System Failures,847.04,116.9,730.14,bulk
+2020-04-17,Payments & Settlement,External Fraud,3363.31,252.79,3110.52,bulk
+2020-04-27,Asset Management,Internal Fraud,8686.32,593.66,8092.66,bulk
+2020-04-29,Corporate Banking,External Fraud,101128.57,640.43,100488.14,tail
+2020-05-04,Technology & Operations,Execution / Delivery / Process Management,3689.76,677.06,3012.7,bulk
+2020-05-04,Compliance & Legal,Business Disruption / System Failures,147390.89,2875.95,144514.94,tail
+2020-05-20,Payments & Settlement,External Fraud,26330.89,4768.62,21562.27,bulk
+2020-05-25,Retail Banking,Execution / Delivery / Process Management,107978.58,19714.94,88263.64,bulk
+2020-05-25,Retail Banking,External Fraud,3289.15,177.46,3111.69,bulk
+2020-05-28,Payments & Settlement,External Fraud,4776.45,550.77,4225.68,bulk
+2020-05-31,Retail Banking,Execution / Delivery / Process Management,15547.5,1392.46,14155.04,bulk
+2020-06-04,Compliance & Legal,Business Disruption / System Failures,70607.36,14519.01,56088.35,bulk
+2020-06-04,Payments & Settlement,Execution / Delivery / Process Management,3127.69,694.74,2432.95,bulk
+2020-06-06,Retail Banking,Execution / Delivery / Process Management,15781.63,1567.69,14213.94,bulk
+2020-06-09,Asset Management,Execution / Delivery / Process Management,88973.22,16332.8,72640.42,bulk
+2020-06-12,Retail Banking,External Fraud,1950.28,147.97,1802.31,bulk
+2020-06-14,Retail Banking,Execution / Delivery / Process Management,2932.13,307.96,2624.17,bulk
+2020-06-15,Compliance & Legal,External Fraud,7530.33,585.34,6944.99,bulk
+2020-06-15,Retail Banking,Execution / Delivery / Process Management,6768.36,722.21,6046.15,bulk
+2020-06-18,Payments & Settlement,Business Disruption / System Failures,29334.61,5425.36,23909.25,bulk
+2020-06-21,Payments & Settlement,Business Disruption / System Failures,80899.71,4599.71,76300.0,tail
+2020-06-22,Technology & Operations,Employment Practices,15654.09,3632.77,12021.32,bulk
+2020-06-22,Payments & Settlement,External Fraud,1703.1,154.14,1548.96,bulk
+2020-06-25,Retail Banking,Clients / Products / Business Practices,21154.62,3351.23,17803.39,bulk
+2020-06-27,Payments & Settlement,Internal Fraud,6357.36,1209.67,5147.69,bulk
+2020-07-08,Retail Banking,Damage to Physical Assets,48754.55,11729.59,37024.96,bulk
+2020-07-13,Technology & Operations,Clients / Products / Business Practices,6016.83,1034.97,4981.86,bulk
+2020-07-13,Retail Banking,External Fraud,142556.38,13007.54,129548.84,tail
+2020-07-16,Compliance & Legal,Internal Fraud,5957.37,601.82,5355.55,bulk
+2020-07-18,Payments & Settlement,Employment Practices,21761.7,3810.38,17951.32,bulk
+2020-07-19,Retail Banking,Business Disruption / System Failures,27774.71,3169.05,24605.66,bulk
+2020-07-29,Technology & Operations,External Fraud,19644.86,4817.42,14827.44,bulk
+2020-07-31,Retail Banking,Execution / Delivery / Process Management,1879.02,244.15,1634.87,bulk
+2020-08-04,Payments & Settlement,Execution / Delivery / Process Management,21687.68,4057.45,17630.23,bulk
+2020-08-05,Technology & Operations,External Fraud,3846.52,210.2,3636.32,bulk
+2020-08-05,Retail Banking,External Fraud,15544.55,2020.98,13523.57,bulk
+2020-08-11,Retail Banking,External Fraud,2506.28,563.97,1942.31,bulk
+2020-08-13,Compliance & Legal,Clients / Products / Business Practices,19606.5,3373.21,16233.29,bulk
+2020-08-14,Payments & Settlement,Clients / Products / Business Practices,4941.4,685.81,4255.59,bulk
+2020-08-19,Retail Banking,Internal Fraud,2927.09,694.27,2232.82,bulk
+2020-08-21,Payments & Settlement,Execution / Delivery / Process Management,26314.2,5810.09,20504.11,bulk
+2020-08-22,Retail Banking,Execution / Delivery / Process Management,15653.83,1791.47,13862.36,bulk
+2020-08-26,Payments & Settlement,Business Disruption / System Failures,6107.59,970.56,5137.03,bulk
+2020-08-28,Corporate Banking,Internal Fraud,59216.69,8761.99,50454.7,bulk
+2020-08-29,Payments & Settlement,Business Disruption / System Failures,107112.7,5754.3,101358.4,tail
+2020-08-30,Corporate Banking,Damage to Physical Assets,7390.45,1303.97,6086.48,bulk
+2020-09-13,Payments & Settlement,Internal Fraud,12431.39,1452.26,10979.13,bulk
+2020-09-13,Retail Banking,Internal Fraud,16130.49,1594.35,14536.14,bulk
+2020-09-13,Retail Banking,Execution / Delivery / Process Management,6069.49,1411.37,4658.12,bulk
+2020-09-13,Corporate Banking,External Fraud,20149.04,4730.49,15418.55,bulk
+2020-09-14,Retail Banking,Execution / Delivery / Process Management,6673.26,1459.21,5214.05,bulk
+2020-09-15,Retail Banking,Clients / Products / Business Practices,7630.13,1874.27,5755.86,bulk
+2020-09-20,Technology & Operations,Execution / Delivery / Process Management,90530.09,5667.09,84863.0,tail
+2020-09-21,Corporate Banking,Employment Practices,53721.51,10690.49,43031.02,bulk
+2020-09-28,Payments & Settlement,Execution / Delivery / Process Management,3820.04,775.21,3044.83,bulk
+2020-10-04,Technology & Operations,Business Disruption / System Failures,81350.33,1642.2,79708.13,tail
+2020-10-04,Retail Banking,Clients / Products / Business Practices,844.38,171.0,673.38,bulk
+2020-10-05,Payments & Settlement,Execution / Delivery / Process Management,70593.45,10315.22,60278.23,bulk
+2020-10-07,Retail Banking,Execution / Delivery / Process Management,198178.35,28000.71,170177.64,bulk
+2020-10-09,Payments & Settlement,Execution / Delivery / Process Management,7683.77,753.36,6930.41,bulk
+2020-10-21,Payments & Settlement,Internal Fraud,410179.96,32838.34,377341.62,tail
+2020-10-21,Asset Management,Execution / Delivery / Process Management,1425.3,255.08,1170.22,bulk
+2020-10-22,Payments & Settlement,Employment Practices,8528.17,919.88,7608.29,bulk
+2020-10-28,Asset Management,Execution / Delivery / Process Management,80192.02,4954.17,75237.85,tail
+2020-10-29,Technology & Operations,External Fraud,8758.82,889.56,7869.26,bulk
+2020-10-30,Corporate Banking,Internal Fraud,9737.56,1628.04,8109.52,bulk
+2020-10-31,Corporate Banking,Clients / Products / Business Practices,3526.06,465.43,3060.63,bulk
+2020-11-01,Corporate Banking,Business Disruption / System Failures,133770.3,11559.58,122210.72,tail
+2020-11-08,Compliance & Legal,Execution / Delivery / Process Management,22701.34,2128.73,20572.61,bulk
+2020-11-15,Retail Banking,Execution / Delivery / Process Management,21367.37,4555.76,16811.61,bulk
+2020-11-16,Payments & Settlement,Business Disruption / System Failures,2318.82,515.04,1803.78,bulk
+2020-11-19,Retail Banking,Execution / Delivery / Process Management,25894.3,2163.21,23731.09,bulk
+2020-11-24,Retail Banking,Employment Practices,114761.97,5910.4,108851.57,bulk
+2020-11-24,Payments & Settlement,Internal Fraud,129380.37,12276.17,117104.2,tail
+2020-11-26,Corporate Banking,Business Disruption / System Failures,94434.33,3285.38,91148.95,tail
+2020-11-28,Payments & Settlement,Execution / Delivery / Process Management,14498.76,1699.63,12799.13,bulk
+2020-11-30,Technology & Operations,Clients / Products / Business Practices,8280.05,1734.69,6545.36,bulk
+2020-12-10,Payments & Settlement,Business Disruption / System Failures,10264.62,2235.99,8028.63,bulk
+2020-12-12,Payments & Settlement,Execution / Delivery / Process Management,23610.44,1833.72,21776.72,bulk
+2020-12-22,Payments & Settlement,Execution / Delivery / Process Management,1788.13,366.33,1421.8,bulk
+2020-12-25,Payments & Settlement,Internal Fraud,101551.6,919.84,100631.76,tail
+2020-12-31,Payments & Settlement,Clients / Products / Business Practices,201864.16,4560.7,197303.46,tail
+2020-12-31,Payments & Settlement,Execution / Delivery / Process Management,95409.92,4177.44,91232.48,tail
+2021-01-03,Payments & Settlement,Damage to Physical Assets,14378.53,1051.66,13326.87,bulk
+2021-01-05,Payments & Settlement,Execution / Delivery / Process Management,7809.93,999.77,6810.16,bulk
+2021-01-05,Retail Banking,External Fraud,91607.59,22876.42,68731.17,bulk
+2021-01-27,Retail Banking,External Fraud,9907.74,877.01,9030.73,bulk
+2021-02-12,Retail Banking,Execution / Delivery / Process Management,75157.28,6072.16,69085.12,bulk
+2021-02-19,Retail Banking,Business Disruption / System Failures,3563.67,479.53,3084.14,bulk
+2021-02-19,Payments & Settlement,Business Disruption / System Failures,22894.39,3982.11,18912.28,bulk
+2021-02-24,Payments & Settlement,External Fraud,17051.65,4034.08,13017.57,bulk
+2021-02-25,Payments & Settlement,Internal Fraud,4613.35,1135.64,3477.71,bulk
+2021-03-01,Asset Management,Execution / Delivery / Process Management,14585.71,932.44,13653.27,bulk
+2021-03-03,Compliance & Legal,Execution / Delivery / Process Management,45543.93,3534.19,42009.74,bulk
+2021-03-08,Technology & Operations,Business Disruption / System Failures,286828.14,27125.16,259702.98,tail
+2021-03-12,Retail Banking,Clients / Products / Business Practices,103768.54,3925.67,99842.87,tail
+2021-03-14,Retail Banking,Clients / Products / Business Practices,8404.24,1749.32,6654.92,bulk
+2021-03-16,Retail Banking,Damage to Physical Assets,1865.91,194.29,1671.62,bulk
+2021-03-22,Asset Management,Execution / Delivery / Process Management,11770.4,2671.53,9098.87,bulk
+2021-03-25,Asset Management,Execution / Delivery / Process Management,4447.05,812.43,3634.62,bulk
+2021-04-03,Asset Management,External Fraud,8234.49,595.92,7638.57,bulk
+2021-04-13,Technology & Operations,Business Disruption / System Failures,10969.95,2375.06,8594.89,bulk
+2021-04-22,Retail Banking,Execution / Delivery / Process Management,1838.02,156.73,1681.29,bulk
+2021-04-24,Asset Management,External Fraud,2029.28,273.34,1755.94,bulk
+2021-04-26,Asset Management,Business Disruption / System Failures,20392.76,3271.75,17121.01,bulk
+2021-05-01,Retail Banking,External Fraud,6752.52,1013.91,5738.61,bulk
+2021-05-03,Technology & Operations,Execution / Delivery / Process Management,714.4,133.76,580.64,bulk
+2021-05-12,Payments & Settlement,Execution / Delivery / Process Management,28452.47,5136.73,23315.74,bulk
+2021-05-19,Compliance & Legal,Clients / Products / Business Practices,82800.12,6382.01,76418.11,tail
+2021-05-20,Asset Management,External Fraud,16191.94,4022.21,12169.73,bulk
+2021-05-21,Payments & Settlement,External Fraud,5472.0,1367.37,4104.63,bulk
+2021-05-21,Corporate Banking,External Fraud,143949.14,7780.12,136169.02,tail
+2021-05-25,Payments & Settlement,Clients / Products / Business Practices,86945.52,1589.44,85356.08,tail
+2021-05-27,Asset Management,Internal Fraud,2819.03,432.13,2386.9,bulk
+2021-05-29,Asset Management,Clients / Products / Business Practices,30093.08,2077.62,28015.46,bulk
+2021-05-29,Corporate Banking,Clients / Products / Business Practices,17622.78,3446.46,14176.32,bulk
+2021-06-04,Technology & Operations,Damage to Physical Assets,164970.91,40472.78,124498.13,bulk
+2021-06-07,Payments & Settlement,External Fraud,19050.9,2165.43,16885.47,bulk
+2021-06-10,Payments & Settlement,External Fraud,18382.15,2614.71,15767.44,bulk
+2021-06-11,Retail Banking,Employment Practices,9987.02,1347.8,8639.22,bulk
+2021-06-13,Payments & Settlement,Execution / Delivery / Process Management,29469.63,1776.54,27693.09,bulk
+2021-06-15,Retail Banking,Business Disruption / System Failures,23867.09,4402.35,19464.74,bulk
+2021-06-20,Payments & Settlement,Business Disruption / System Failures,47551.06,5737.87,41813.19,bulk
+2021-06-22,Retail Banking,Execution / Delivery / Process Management,6762.9,1403.25,5359.65,bulk
+2021-06-26,Retail Banking,External Fraud,7433.21,1608.73,5824.48,bulk
+2021-06-30,Technology & Operations,Execution / Delivery / Process Management,7084.39,1517.8,5566.59,bulk
+2021-07-02,Payments & Settlement,Execution / Delivery / Process Management,28639.55,3818.6,24820.95,bulk
+2021-07-04,Technology & Operations,External Fraud,62372.13,7129.7,55242.43,bulk
+2021-07-05,Retail Banking,Execution / Delivery / Process Management,7244.06,1447.1,5796.96,bulk
+2021-07-06,Retail Banking,External Fraud,106156.56,3404.8,102751.76,tail
+2021-07-09,Retail Banking,Business Disruption / System Failures,7520.67,1581.43,5939.24,bulk
+2021-07-13,Retail Banking,Employment Practices,16952.1,2513.17,14438.93,bulk
+2021-07-18,Payments & Settlement,Business Disruption / System Failures,9157.46,2093.45,7064.01,bulk
+2021-07-20,Retail Banking,Execution / Delivery / Process Management,34197.95,2694.17,31503.78,bulk
+2021-07-21,Payments & Settlement,Execution / Delivery / Process Management,1007.98,227.62,780.36,bulk
+2021-07-25,Retail Banking,Execution / Delivery / Process Management,4833.31,334.56,4498.75,bulk
+2021-07-27,Corporate Banking,Execution / Delivery / Process Management,5074.6,409.55,4665.05,bulk
+2021-07-31,Retail Banking,Employment Practices,934.74,146.54,788.2,bulk
+2021-07-31,Asset Management,External Fraud,4157.46,264.01,3893.45,bulk
+2021-08-02,Payments & Settlement,Execution / Delivery / Process Management,4385.2,265.57,4119.63,bulk
+2021-08-08,Compliance & Legal,Internal Fraud,9618.53,481.92,9136.61,bulk
+2021-08-09,Asset Management,Clients / Products / Business Practices,90289.81,5897.66,84392.15,tail
+2021-08-10,Compliance & Legal,External Fraud,40819.88,5603.07,35216.81,bulk
+2021-08-18,Asset Management,Execution / Delivery / Process Management,9164.52,1878.04,7286.48,bulk
+2021-08-25,Payments & Settlement,Execution / Delivery / Process Management,3861.33,219.97,3641.36,bulk
+2021-08-26,Retail Banking,Clients / Products / Business Practices,11271.27,2033.92,9237.35,bulk
+2021-08-29,Payments & Settlement,Business Disruption / System Failures,38053.67,8167.29,29886.38,bulk
+2021-09-02,Asset Management,Execution / Delivery / Process Management,4101.5,342.89,3758.61,bulk
+2021-09-03,Corporate Banking,Employment Practices,4407.35,349.82,4057.53,bulk
+2021-09-05,Payments & Settlement,Internal Fraud,22182.65,4928.1,17254.55,bulk
+2021-09-11,Technology & Operations,Internal Fraud,9404.77,2018.5,7386.27,bulk
+2021-09-18,Payments & Settlement,Execution / Delivery / Process Management,144721.91,9737.66,134984.25,tail
+2021-09-26,Corporate Banking,Execution / Delivery / Process Management,24462.46,3859.89,20602.57,bulk
+2021-09-27,Corporate Banking,Execution / Delivery / Process Management,11821.21,2527.85,9293.36,bulk
+2021-10-10,Payments & Settlement,Clients / Products / Business Practices,148151.49,6441.03,141710.46,tail
+2021-10-23,Corporate Banking,Internal Fraud,25964.67,1779.91,24184.76,bulk
+2021-10-26,Asset Management,Execution / Delivery / Process Management,3843.26,495.38,3347.88,bulk
+2021-10-27,Payments & Settlement,Clients / Products / Business Practices,11841.54,2339.41,9502.13,bulk
+2021-10-31,Retail Banking,Business Disruption / System Failures,9517.65,965.95,8551.7,bulk
+2021-11-01,Payments & Settlement,Execution / Delivery / Process Management,3150.08,631.48,2518.6,bulk
+2021-11-02,Corporate Banking,Business Disruption / System Failures,87330.61,1996.78,85333.83,tail
+2021-11-08,Payments & Settlement,Business Disruption / System Failures,2149.17,324.17,1825.0,bulk
+2021-11-08,Technology & Operations,Employment Practices,25514.08,5104.17,20409.91,bulk
+2021-11-08,Technology & Operations,Business Disruption / System Failures,8156.86,1165.91,6990.95,bulk
+2021-11-13,Payments & Settlement,External Fraud,3897.75,481.69,3416.06,bulk
+2021-11-14,Retail Banking,Internal Fraud,10795.29,1013.01,9782.28,bulk
+2021-11-25,Corporate Banking,External Fraud,41501.41,3804.68,37696.73,bulk
+2021-11-27,Corporate Banking,Business Disruption / System Failures,976.38,195.57,780.81,bulk
+2021-12-09,Retail Banking,Internal Fraud,2313.14,170.67,2142.47,bulk
+2021-12-27,Payments & Settlement,Business Disruption / System Failures,4348.07,292.17,4055.9,bulk
+2022-01-05,Payments & Settlement,Execution / Delivery / Process Management,59871.67,5104.56,54767.11,bulk
+2022-01-12,Compliance & Legal,Execution / Delivery / Process Management,16374.94,1393.0,14981.94,bulk
+2022-01-16,Retail Banking,Clients / Products / Business Practices,114933.64,8297.14,106636.5,tail
+2022-01-17,Technology & Operations,Execution / Delivery / Process Management,27909.18,5989.91,21919.27,bulk
+2022-01-19,Retail Banking,External Fraud,3423.73,444.06,2979.67,bulk
+2022-01-20,Technology & Operations,External Fraud,3502.29,868.84,2633.45,bulk
+2022-01-23,Payments & Settlement,Clients / Products / Business Practices,19638.69,1520.86,18117.83,bulk
+2022-01-29,Payments & Settlement,External Fraud,12794.41,2312.05,10482.36,bulk
+2022-02-01,Technology & Operations,Business Disruption / System Failures,21944.56,3066.66,18877.9,bulk
+2022-02-02,Technology & Operations,Employment Practices,9761.72,1255.2,8506.52,bulk
+2022-02-03,Retail Banking,Execution / Delivery / Process Management,16295.1,3666.67,12628.43,bulk
+2022-02-04,Retail Banking,Business Disruption / System Failures,14279.68,3500.22,10779.46,bulk
+2022-02-17,Retail Banking,Clients / Products / Business Practices,28231.85,6340.08,21891.77,bulk
+2022-02-28,Retail Banking,External Fraud,29154.69,2579.03,26575.66,bulk
+2022-02-28,Payments & Settlement,Execution / Delivery / Process Management,2019.9,190.19,1829.71,bulk
+2022-03-02,Technology & Operations,Business Disruption / System Failures,1012.99,183.57,829.42,bulk
+2022-03-03,Payments & Settlement,Damage to Physical Assets,36119.27,3894.26,32225.01,bulk
+2022-03-03,Corporate Banking,Business Disruption / System Failures,44318.59,8728.33,35590.26,bulk
+2022-03-04,Payments & Settlement,Employment Practices,3904.86,637.6,3267.26,bulk
+2022-03-06,Payments & Settlement,Damage to Physical Assets,1551.29,248.49,1302.8,bulk
+2022-03-06,Corporate Banking,External Fraud,13381.12,2886.43,10494.69,bulk
+2022-03-09,Retail Banking,Clients / Products / Business Practices,33409.11,6418.11,26991.0,bulk
+2022-03-09,Corporate Banking,External Fraud,86683.25,4794.93,81888.32,bulk
+2022-03-12,Payments & Settlement,Damage to Physical Assets,21175.27,1268.23,19907.04,bulk
+2022-03-13,Technology & Operations,Execution / Delivery / Process Management,7972.66,1357.84,6614.82,bulk
+2022-03-14,Asset Management,External Fraud,4492.74,661.5,3831.24,bulk
+2022-03-17,Technology & Operations,Internal Fraud,12152.11,1239.96,10912.15,bulk
+2022-03-21,Payments & Settlement,Clients / Products / Business Practices,82850.33,1399.12,81451.21,tail
+2022-03-25,Retail Banking,Execution / Delivery / Process Management,8634.07,1154.64,7479.43,bulk
+2022-03-26,Retail Banking,Business Disruption / System Failures,3928.79,791.97,3136.82,bulk
+2022-03-27,Retail Banking,External Fraud,114267.01,24604.24,89662.77,bulk
+2022-03-27,Payments & Settlement,Damage to Physical Assets,85506.46,13872.96,71633.5,bulk
+2022-04-01,Payments & Settlement,External Fraud,96321.87,9022.18,87299.69,tail
+2022-04-02,Retail Banking,Internal Fraud,41869.61,5320.53,36549.08,bulk
+2022-04-03,Payments & Settlement,Execution / Delivery / Process Management,4357.82,453.82,3904.0,bulk
+2022-04-12,Retail Banking,Business Disruption / System Failures,30735.79,4745.1,25990.69,bulk
+2022-04-15,Payments & Settlement,Execution / Delivery / Process Management,24251.92,2739.25,21512.67,bulk
+2022-04-18,Payments & Settlement,Clients / Products / Business Practices,19525.22,3179.08,16346.14,bulk
+2022-04-20,Corporate Banking,Clients / Products / Business Practices,47443.45,8792.72,38650.73,bulk
+2022-04-23,Retail Banking,Internal Fraud,24138.66,1525.95,22612.71,bulk
+2022-04-25,Retail Banking,Execution / Delivery / Process Management,27083.44,1359.95,25723.49,bulk
+2022-04-25,Retail Banking,Execution / Delivery / Process Management,24179.46,2235.52,21943.94,bulk
+2022-04-26,Asset Management,Business Disruption / System Failures,17457.64,3996.09,13461.55,bulk
+2022-05-02,Retail Banking,Clients / Products / Business Practices,1686.97,302.4,1384.57,bulk
+2022-05-03,Corporate Banking,External Fraud,13156.16,1110.28,12045.88,bulk
+2022-05-03,Compliance & Legal,Execution / Delivery / Process Management,6508.41,1484.26,5024.15,bulk
+2022-05-07,Retail Banking,Execution / Delivery / Process Management,2936.1,422.77,2513.33,bulk
+2022-05-07,Technology & Operations,Internal Fraud,82904.36,1557.8,81346.56,tail
+2022-05-10,Asset Management,Internal Fraud,76317.7,11082.73,65234.97,bulk
+2022-05-11,Payments & Settlement,Execution / Delivery / Process Management,80382.9,19059.46,61323.44,bulk
+2022-05-15,Retail Banking,External Fraud,53519.67,3312.73,50206.94,bulk
+2022-05-19,Corporate Banking,Clients / Products / Business Practices,84474.83,906.52,83568.31,tail
+2022-05-31,Compliance & Legal,Employment Practices,15889.23,1478.26,14410.97,bulk
+2022-06-08,Retail Banking,Execution / Delivery / Process Management,53016.03,8861.86,44154.17,bulk
+2022-06-11,Payments & Settlement,External Fraud,86965.19,4327.8,82637.39,tail
+2022-06-15,Corporate Banking,Business Disruption / System Failures,12160.16,1083.44,11076.72,bulk
+2022-06-19,Payments & Settlement,Execution / Delivery / Process Management,14999.0,2788.4,12210.6,bulk
+2022-06-21,Asset Management,Internal Fraud,3604.16,334.53,3269.63,bulk
+2022-06-23,Retail Banking,Business Disruption / System Failures,18570.92,1296.83,17274.09,bulk
+2022-06-24,Corporate Banking,Internal Fraud,12824.16,1172.09,11652.07,bulk
+2022-06-27,Technology & Operations,Execution / Delivery / Process Management,2863.34,385.25,2478.09,bulk
+2022-06-28,Corporate Banking,External Fraud,100350.47,5213.7,95136.77,tail
+2022-06-30,Corporate Banking,External Fraud,11342.88,966.73,10376.15,bulk
+2022-07-01,Asset Management,Business Disruption / System Failures,10992.4,845.74,10146.66,bulk
+2022-07-03,Asset Management,Execution / Delivery / Process Management,86680.07,19247.86,67432.21,bulk
+2022-07-03,Technology & Operations,External Fraud,82294.56,4182.15,78112.41,tail
+2022-07-04,Payments & Settlement,Execution / Delivery / Process Management,32089.9,3660.8,28429.1,bulk
+2022-07-11,Corporate Banking,Execution / Delivery / Process Management,12152.03,1484.39,10667.64,bulk
+2022-07-12,Payments & Settlement,Employment Practices,15777.31,963.27,14814.04,bulk
+2022-07-14,Technology & Operations,Business Disruption / System Failures,12598.03,1530.33,11067.7,bulk
+2022-07-17,Corporate Banking,Clients / Products / Business Practices,9599.41,988.37,8611.04,bulk
+2022-07-26,Retail Banking,Business Disruption / System Failures,3648.21,627.85,3020.36,bulk
+2022-07-29,Payments & Settlement,Clients / Products / Business Practices,87865.67,3836.81,84028.86,tail
+2022-08-05,Retail Banking,Business Disruption / System Failures,80184.31,7976.85,72207.46,tail
+2022-08-09,Corporate Banking,External Fraud,10162.96,925.62,9237.34,bulk
+2022-08-09,Payments & Settlement,External Fraud,5281.44,1202.44,4079.0,bulk
+2022-08-19,Payments & Settlement,External Fraud,3033.02,715.59,2317.43,bulk
+2022-08-27,Technology & Operations,Clients / Products / Business Practices,21057.37,1473.3,19584.07,bulk
+2022-09-01,Asset Management,Clients / Products / Business Practices,178262.65,8668.57,169594.08,tail
+2022-09-17,Payments & Settlement,External Fraud,105981.08,5065.33,100915.75,tail
+2022-09-18,Payments & Settlement,Execution / Delivery / Process Management,18454.31,1319.12,17135.19,bulk
+2022-09-22,Compliance & Legal,Internal Fraud,1681.23,122.84,1558.39,bulk
+2022-09-23,Corporate Banking,Business Disruption / System Failures,85303.22,3597.8,81705.42,tail
+2022-09-25,Corporate Banking,Business Disruption / System Failures,10485.08,1823.5,8661.58,bulk
+2022-09-25,Retail Banking,External Fraud,201794.39,1348.51,200445.88,tail
+2022-09-26,Payments & Settlement,Execution / Delivery / Process Management,35879.93,2669.24,33210.69,bulk
+2022-10-08,Payments & Settlement,Clients / Products / Business Practices,38476.7,8483.21,29993.49,bulk
+2022-10-09,Corporate Banking,Execution / Delivery / Process Management,37089.25,7449.54,29639.71,bulk
+2022-10-10,Payments & Settlement,Damage to Physical Assets,12524.81,2679.83,9844.98,bulk
+2022-10-10,Payments & Settlement,Employment Practices,4736.78,735.21,4001.57,bulk
+2022-10-11,Corporate Banking,Employment Practices,3643.11,908.36,2734.75,bulk
+2022-10-12,Technology & Operations,Execution / Delivery / Process Management,17531.02,1031.44,16499.58,bulk
+2022-10-14,Asset Management,Execution / Delivery / Process Management,18212.62,2372.25,15840.37,bulk
+2022-10-18,Retail Banking,Execution / Delivery / Process Management,49450.44,5676.28,43774.16,bulk
+2022-10-28,Retail Banking,Execution / Delivery / Process Management,40240.92,9646.92,30594.0,bulk
+2022-10-29,Retail Banking,Execution / Delivery / Process Management,10375.58,1715.83,8659.75,bulk
+2022-10-29,Retail Banking,Business Disruption / System Failures,105153.11,6235.12,98917.99,tail
+2022-11-02,Retail Banking,Execution / Delivery / Process Management,3053.47,645.01,2408.46,bulk
+2022-11-04,Retail Banking,Damage to Physical Assets,8447.66,710.18,7737.48,bulk
+2022-11-10,Corporate Banking,Execution / Delivery / Process Management,15239.05,3744.64,11494.41,bulk
+2022-11-15,Technology & Operations,Execution / Delivery / Process Management,9608.18,1438.61,8169.57,bulk
+2022-11-24,Compliance & Legal,Internal Fraud,6354.88,945.19,5409.69,bulk
+2022-11-27,Payments & Settlement,Clients / Products / Business Practices,15848.58,3869.86,11978.72,bulk
+2022-11-27,Retail Banking,Business Disruption / System Failures,6893.32,869.57,6023.75,bulk
+2022-12-02,Payments & Settlement,Clients / Products / Business Practices,6013.66,778.8,5234.86,bulk
+2022-12-09,Retail Banking,Internal Fraud,16903.23,2822.0,14081.23,bulk
+2022-12-15,Payments & Settlement,External Fraud,81203.37,1851.18,79352.19,tail
+2022-12-24,Payments & Settlement,Clients / Products / Business Practices,103803.85,6618.63,97185.22,tail
+2022-12-26,Asset Management,Clients / Products / Business Practices,7711.52,583.07,7128.45,bulk
+2022-12-30,Retail Banking,External Fraud,15696.24,1792.78,13903.46,bulk
+2023-01-06,Technology & Operations,Business Disruption / System Failures,16206.8,1436.6,14770.2,bulk
+2023-01-06,Payments & Settlement,External Fraud,3426.48,242.1,3184.38,bulk
+2023-01-11,Payments & Settlement,Execution / Delivery / Process Management,7067.74,1577.72,5490.02,bulk
+2023-01-14,Retail Banking,External Fraud,58350.11,9795.01,48555.1,bulk
+2023-01-23,Payments & Settlement,Execution / Delivery / Process Management,3342.17,406.86,2935.31,bulk
+2023-01-27,Payments & Settlement,Business Disruption / System Failures,1169.51,154.06,1015.45,bulk
+2023-02-09,Compliance & Legal,Business Disruption / System Failures,114406.86,581.57,113825.29,tail
+2023-02-19,Payments & Settlement,External Fraud,140683.38,13806.49,126876.89,tail
+2023-02-22,Payments & Settlement,Execution / Delivery / Process Management,1547.87,210.98,1336.89,bulk
+2023-02-24,Corporate Banking,Execution / Delivery / Process Management,12390.47,2188.53,10201.94,bulk
+2023-02-25,Retail Banking,Execution / Delivery / Process Management,12415.13,2921.95,9493.18,bulk
+2023-02-27,Corporate Banking,Internal Fraud,10543.77,2494.19,8049.58,bulk
+2023-03-04,Retail Banking,Clients / Products / Business Practices,150282.9,7048.34,143234.56,tail
+2023-03-04,Asset Management,Execution / Delivery / Process Management,45627.72,5853.96,39773.76,bulk
+2023-03-05,Payments & Settlement,Clients / Products / Business Practices,634.31,73.49,560.82,bulk
+2023-03-05,Retail Banking,Internal Fraud,18549.33,2600.79,15948.54,bulk
+2023-03-09,Corporate Banking,Execution / Delivery / Process Management,66852.5,10936.19,55916.31,bulk
+2023-03-22,Technology & Operations,Business Disruption / System Failures,3470.67,494.1,2976.57,bulk
+2023-04-01,Retail Banking,Execution / Delivery / Process Management,7902.03,1436.2,6465.83,bulk
+2023-04-10,Corporate Banking,Execution / Delivery / Process Management,5242.12,843.35,4398.77,bulk
+2023-04-10,Payments & Settlement,Internal Fraud,88583.98,7943.82,80640.16,tail
+2023-04-19,Payments & Settlement,Clients / Products / Business Practices,4486.74,512.13,3974.61,bulk
+2023-04-21,Payments & Settlement,Employment Practices,8381.43,998.62,7382.81,bulk
+2023-04-23,Corporate Banking,Execution / Delivery / Process Management,57693.27,7253.11,50440.16,bulk
+2023-04-23,Payments & Settlement,Clients / Products / Business Practices,90561.75,6242.24,84319.51,bulk
+2023-04-25,Corporate Banking,Execution / Delivery / Process Management,8292.68,690.05,7602.63,bulk
+2023-04-26,Payments & Settlement,Clients / Products / Business Practices,97560.52,18987.5,78573.02,bulk
+2023-04-26,Technology & Operations,Clients / Products / Business Practices,12478.92,1595.05,10883.87,bulk
+2023-04-28,Asset Management,Clients / Products / Business Practices,82596.46,7673.85,74922.61,bulk
+2023-04-29,Payments & Settlement,Clients / Products / Business Practices,10829.55,1760.18,9069.37,bulk
+2023-05-01,Payments & Settlement,Execution / Delivery / Process Management,13860.88,2787.53,11073.35,bulk
+2023-05-05,Payments & Settlement,Clients / Products / Business Practices,17938.13,1820.44,16117.69,bulk
+2023-05-08,Technology & Operations,Clients / Products / Business Practices,396091.68,85301.5,310790.18,bulk
+2023-05-10,Payments & Settlement,Clients / Products / Business Practices,30609.82,7208.64,23401.18,bulk
+2023-05-12,Retail Banking,Execution / Delivery / Process Management,5511.93,934.16,4577.77,bulk
+2023-05-22,Retail Banking,External Fraud,34841.33,6403.47,28437.86,bulk
+2023-05-22,Asset Management,External Fraud,8059.82,487.74,7572.08,bulk
+2023-05-23,Retail Banking,Execution / Delivery / Process Management,7001.9,1674.18,5327.72,bulk
+2023-05-31,Retail Banking,External Fraud,267681.6,12729.9,254951.7,tail
+2023-06-01,Compliance & Legal,Execution / Delivery / Process Management,32601.82,4189.23,28412.59,bulk
+2023-06-02,Payments & Settlement,External Fraud,12417.43,2915.37,9502.06,bulk
+2023-06-07,Asset Management,Execution / Delivery / Process Management,99660.51,601.26,99059.25,tail
+2023-06-22,Payments & Settlement,Business Disruption / System Failures,16302.85,2702.94,13599.91,bulk
+2023-06-25,Retail Banking,Execution / Delivery / Process Management,12186.03,620.56,11565.47,bulk
+2023-06-26,Technology & Operations,Internal Fraud,17377.01,1002.8,16374.21,bulk
+2023-06-27,Corporate Banking,External Fraud,19151.27,3563.74,15587.53,bulk
+2023-07-01,Corporate Banking,Clients / Products / Business Practices,89064.35,7322.99,81741.36,tail
+2023-07-02,Payments & Settlement,Business Disruption / System Failures,1425.1,231.63,1193.47,bulk
+2023-07-03,Retail Banking,External Fraud,24981.53,1381.64,23599.89,bulk
+2023-07-09,Retail Banking,External Fraud,4074.24,809.52,3264.72,bulk
+2023-07-11,Retail Banking,External Fraud,105745.49,6854.25,98891.24,tail
+2023-07-30,Retail Banking,Clients / Products / Business Practices,2455.62,541.29,1914.33,bulk
+2023-08-02,Retail Banking,Employment Practices,11253.22,1679.92,9573.3,bulk
+2023-08-02,Retail Banking,External Fraud,13161.37,1884.07,11277.3,bulk
+2023-08-03,Payments & Settlement,External Fraud,5595.99,285.92,5310.07,bulk
+2023-08-07,Retail Banking,Execution / Delivery / Process Management,94428.75,7382.03,87046.72,tail
+2023-08-07,Payments & Settlement,Clients / Products / Business Practices,29935.4,6206.5,23728.9,bulk
+2023-08-10,Technology & Operations,Business Disruption / System Failures,2741.52,318.41,2423.11,bulk
+2023-08-12,Corporate Banking,Clients / Products / Business Practices,86640.37,3709.68,82930.69,tail
+2023-08-14,Payments & Settlement,Business Disruption / System Failures,189950.95,12117.67,177833.28,tail
+2023-08-20,Corporate Banking,Execution / Delivery / Process Management,7669.63,1731.44,5938.19,bulk
+2023-08-26,Asset Management,External Fraud,6306.27,785.84,5520.43,bulk
+2023-09-05,Payments & Settlement,External Fraud,11400.54,1858.47,9542.07,bulk
+2023-09-07,Payments & Settlement,Employment Practices,16308.03,1697.15,14610.88,bulk
+2023-09-07,Payments & Settlement,External Fraud,3959.92,325.18,3634.74,bulk
+2023-09-10,Payments & Settlement,External Fraud,26618.8,5456.36,21162.44,bulk
+2023-09-11,Asset Management,Damage to Physical Assets,12861.13,1920.4,10940.73,bulk
+2023-09-19,Compliance & Legal,External Fraud,1497.45,235.55,1261.9,bulk
+2023-09-22,Payments & Settlement,Execution / Delivery / Process Management,1391.6,338.27,1053.33,bulk
+2023-09-25,Asset Management,Execution / Delivery / Process Management,11838.48,2873.39,8965.09,bulk
+2023-09-25,Payments & Settlement,Execution / Delivery / Process Management,9410.66,2080.96,7329.7,bulk
+2023-09-29,Corporate Banking,External Fraud,213151.59,18250.66,194900.93,tail
+2023-09-29,Asset Management,Execution / Delivery / Process Management,10709.64,937.33,9772.31,bulk
+2023-10-07,Retail Banking,External Fraud,11636.26,1964.84,9671.42,bulk
+2023-10-15,Payments & Settlement,Business Disruption / System Failures,15379.3,3470.02,11909.28,bulk
+2023-10-16,Corporate Banking,External Fraud,151112.06,9536.16,141575.9,tail
+2023-10-17,Compliance & Legal,Business Disruption / System Failures,34032.68,4250.44,29782.24,bulk
+2023-10-19,Payments & Settlement,Execution / Delivery / Process Management,3534.92,248.23,3286.69,bulk
+2023-10-22,Payments & Settlement,Clients / Products / Business Practices,3306.0,701.51,2604.49,bulk
+2023-10-27,Payments & Settlement,Execution / Delivery / Process Management,3604.74,527.56,3077.18,bulk
+2023-10-29,Corporate Banking,Employment Practices,16489.35,2685.76,13803.59,bulk
+2023-10-29,Corporate Banking,Execution / Delivery / Process Management,47197.87,11630.92,35566.95,bulk
+2023-10-31,Asset Management,Clients / Products / Business Practices,7466.55,1280.08,6186.47,bulk
+2023-11-03,Asset Management,Business Disruption / System Failures,97562.69,3392.0,94170.69,tail
+2023-11-04,Technology & Operations,Execution / Delivery / Process Management,765.7,103.37,662.33,bulk
+2023-11-10,Asset Management,Clients / Products / Business Practices,1841.38,228.33,1613.05,bulk
+2023-11-10,Payments & Settlement,External Fraud,4799.76,640.88,4158.88,bulk
+2023-11-14,Corporate Banking,Business Disruption / System Failures,6497.42,478.73,6018.69,bulk
+2023-11-20,Payments & Settlement,Execution / Delivery / Process Management,7657.45,1600.03,6057.42,bulk
+2023-11-22,Retail Banking,Employment Practices,12520.23,2723.69,9796.54,bulk
+2023-11-23,Technology & Operations,External Fraud,8516.33,910.22,7606.11,bulk
+2023-11-26,Corporate Banking,Business Disruption / System Failures,38060.62,4215.57,33845.05,bulk
+2023-11-26,Compliance & Legal,Internal Fraud,5704.68,1282.79,4421.89,bulk
+2023-11-28,Retail Banking,Damage to Physical Assets,4647.63,254.66,4392.97,bulk
+2023-11-30,Retail Banking,Execution / Delivery / Process Management,20321.3,3131.34,17189.96,bulk
+2023-12-02,Retail Banking,Execution / Delivery / Process Management,2215.99,316.3,1899.69,bulk
+2023-12-04,Payments & Settlement,Clients / Products / Business Practices,124307.86,8235.76,116072.1,tail
+2023-12-06,Payments & Settlement,Business Disruption / System Failures,155898.02,10474.07,145423.95,tail
+2023-12-08,Retail Banking,External Fraud,82339.35,7909.41,74429.94,tail
+2023-12-08,Payments & Settlement,Execution / Delivery / Process Management,18422.4,3463.88,14958.52,bulk
+2023-12-11,Technology & Operations,Internal Fraud,96224.38,3569.08,92655.3,tail
+2023-12-20,Payments & Settlement,Execution / Delivery / Process Management,13433.01,1110.62,12322.39,bulk
+2023-12-22,Payments & Settlement,Clients / Products / Business Practices,10203.39,1874.02,8329.37,bulk
+2023-12-24,Asset Management,Damage to Physical Assets,68855.52,8630.82,60224.7,bulk
+2023-12-26,Payments & Settlement,Damage to Physical Assets,6052.54,1051.59,5000.95,bulk
+2023-12-26,Technology & Operations,External Fraud,115727.08,6714.37,109012.71,bulk
+2024-01-08,Corporate Banking,Clients / Products / Business Practices,9364.56,1333.0,8031.56,bulk
+2024-01-08,Payments & Settlement,Internal Fraud,2945.23,454.89,2490.34,bulk
+2024-01-09,Corporate Banking,Clients / Products / Business Practices,114566.15,4870.0,109696.15,tail
+2024-01-09,Corporate Banking,Employment Practices,12959.36,1203.47,11755.89,bulk
+2024-01-14,Asset Management,Execution / Delivery / Process Management,3673.1,286.23,3386.87,bulk
+2024-01-16,Asset Management,External Fraud,5248.67,460.28,4788.39,bulk
+2024-01-16,Corporate Banking,Internal Fraud,18571.78,2206.85,16364.93,bulk
+2024-01-26,Corporate Banking,Execution / Delivery / Process Management,22110.37,1533.62,20576.75,bulk
+2024-02-09,Retail Banking,External Fraud,6052.81,1449.43,4603.38,bulk
+2024-02-11,Corporate Banking,Damage to Physical Assets,35553.99,4657.53,30896.46,bulk
+2024-02-17,Compliance & Legal,Damage to Physical Assets,42869.7,9079.54,33790.16,bulk
+2024-02-17,Corporate Banking,Employment Practices,58255.5,14265.81,43989.69,bulk
+2024-02-20,Corporate Banking,Business Disruption / System Failures,21482.99,1421.04,20061.95,bulk
+2024-02-23,Retail Banking,Execution / Delivery / Process Management,53767.99,9696.19,44071.8,bulk
+2024-02-24,Asset Management,Execution / Delivery / Process Management,1515.93,340.0,1175.93,bulk
+2024-02-26,Compliance & Legal,External Fraud,297118.84,24129.7,272989.14,tail
+2024-02-28,Payments & Settlement,External Fraud,8458.82,1495.92,6962.9,bulk
+2024-02-29,Payments & Settlement,Clients / Products / Business Practices,4623.73,627.93,3995.8,bulk
+2024-02-29,Retail Banking,External Fraud,13681.64,1863.65,11817.99,bulk
+2024-03-13,Retail Banking,Clients / Products / Business Practices,6400.09,365.96,6034.13,bulk
+2024-03-15,Corporate Banking,External Fraud,9995.48,1568.49,8426.99,bulk
+2024-03-17,Payments & Settlement,Business Disruption / System Failures,95135.2,23660.94,71474.26,bulk
+2024-03-24,Retail Banking,Execution / Delivery / Process Management,9956.39,2406.87,7549.52,bulk
+2024-03-26,Corporate Banking,Execution / Delivery / Process Management,18917.33,1098.72,17818.61,bulk
+2024-03-31,Corporate Banking,Business Disruption / System Failures,122690.3,6205.21,116485.09,tail
+2024-04-07,Corporate Banking,Execution / Delivery / Process Management,9294.38,1776.71,7517.67,bulk
+2024-04-10,Corporate Banking,Execution / Delivery / Process Management,13042.21,1439.25,11602.96,bulk
+2024-04-11,Corporate Banking,Internal Fraud,12079.68,2785.55,9294.13,bulk
+2024-04-13,Asset Management,External Fraud,19649.72,1159.78,18489.94,bulk
+2024-04-16,Corporate Banking,Execution / Delivery / Process Management,43239.09,10255.22,32983.87,bulk
+2024-04-16,Retail Banking,Business Disruption / System Failures,73481.97,15981.97,57500.0,bulk
+2024-04-27,Corporate Banking,Clients / Products / Business Practices,16869.19,1239.9,15629.29,bulk
+2024-05-03,Payments & Settlement,Execution / Delivery / Process Management,22952.07,1422.22,21529.85,bulk
+2024-05-16,Payments & Settlement,Execution / Delivery / Process Management,3383.65,734.05,2649.6,bulk
+2024-06-06,Retail Banking,Execution / Delivery / Process Management,10894.33,884.09,10010.24,bulk
+2024-06-09,Technology & Operations,Clients / Products / Business Practices,33758.26,5299.36,28458.9,bulk
+2024-06-14,Corporate Banking,Execution / Delivery / Process Management,31108.22,7252.85,23855.37,bulk
+2024-06-16,Payments & Settlement,Execution / Delivery / Process Management,15145.1,2476.07,12669.03,bulk
+2024-06-16,Corporate Banking,Execution / Delivery / Process Management,31815.07,4118.35,27696.72,bulk
+2024-06-18,Payments & Settlement,Clients / Products / Business Practices,20588.86,2861.92,17726.94,bulk
+2024-06-19,Asset Management,Clients / Products / Business Practices,114017.46,8398.22,105619.24,tail
+2024-06-24,Asset Management,Execution / Delivery / Process Management,44936.19,2814.06,42122.13,bulk
+2024-06-28,Corporate Banking,Internal Fraud,16497.38,4021.24,12476.14,bulk
+2024-07-02,Corporate Banking,Execution / Delivery / Process Management,8114.39,909.87,7204.52,bulk
+2024-07-06,Retail Banking,Clients / Products / Business Practices,17362.84,1525.72,15837.12,bulk
+2024-07-11,Retail Banking,External Fraud,500.0,53.6,446.4,bulk
+2024-07-11,Technology & Operations,External Fraud,18285.0,4440.96,13844.04,bulk
+2024-07-17,Corporate Banking,Execution / Delivery / Process Management,500.0,34.43,465.57,bulk
+2024-07-30,Retail Banking,Business Disruption / System Failures,1802.36,402.76,1399.6,bulk
+2024-08-02,Retail Banking,External Fraud,86703.61,3985.85,82717.76,tail
+2024-08-11,Payments & Settlement,Internal Fraud,19724.31,3778.56,15945.75,bulk
+2024-08-15,Payments & Settlement,Execution / Delivery / Process Management,20291.23,4382.98,15908.25,bulk
+2024-08-16,Payments & Settlement,Execution / Delivery / Process Management,3340.88,819.12,2521.76,bulk
+2024-08-18,Retail Banking,Employment Practices,5482.68,1197.59,4285.09,bulk
+2024-08-19,Technology & Operations,External Fraud,54190.29,12933.95,41256.34,bulk
+2024-08-20,Retail Banking,External Fraud,90325.39,1946.47,88378.92,tail
+2024-08-20,Payments & Settlement,Execution / Delivery / Process Management,7046.09,531.18,6514.91,bulk
+2024-08-30,Payments & Settlement,Execution / Delivery / Process Management,141474.43,29590.47,111883.96,bulk
+2024-08-31,Retail Banking,Clients / Products / Business Practices,11974.68,1905.59,10069.09,bulk
+2024-09-02,Asset Management,Business Disruption / System Failures,18797.92,2983.21,15814.71,bulk
+2024-09-05,Retail Banking,Clients / Products / Business Practices,71056.01,16327.56,54728.45,bulk
+2024-09-06,Asset Management,Employment Practices,13860.41,3386.94,10473.47,bulk
+2024-09-08,Asset Management,External Fraud,3984.17,760.85,3223.32,bulk
+2024-09-08,Payments & Settlement,Execution / Delivery / Process Management,10635.6,1559.05,9076.55,bulk
+2024-09-10,Corporate Banking,External Fraud,11539.03,1630.24,9908.79,bulk
+2024-09-13,Compliance & Legal,External Fraud,2674.31,340.35,2333.96,bulk
+2024-09-26,Retail Banking,Execution / Delivery / Process Management,9056.58,1107.8,7948.78,bulk
+2024-10-06,Payments & Settlement,Clients / Products / Business Practices,85034.54,6336.81,78697.73,tail
+2024-10-07,Technology & Operations,Execution / Delivery / Process Management,90816.53,1191.11,89625.42,tail
+2024-10-11,Technology & Operations,Execution / Delivery / Process Management,5304.18,680.53,4623.65,bulk
+2024-10-16,Retail Banking,External Fraud,33171.8,2254.05,30917.75,bulk
+2024-10-18,Corporate Banking,Business Disruption / System Failures,12465.69,816.34,11649.35,bulk
+2024-10-19,Payments & Settlement,Execution / Delivery / Process Management,8791.9,1810.9,6981.0,bulk
+2024-10-22,Asset Management,External Fraud,10677.16,1486.42,9190.74,bulk
+2024-10-24,Retail Banking,Clients / Products / Business Practices,15338.11,3621.89,11716.22,bulk
+2024-10-30,Payments & Settlement,External Fraud,124676.79,2475.88,122200.91,tail
+2024-11-01,Corporate Banking,Clients / Products / Business Practices,23650.93,4078.47,19572.46,bulk
+2024-11-04,Compliance & Legal,External Fraud,242607.63,15207.25,227400.38,tail
+2024-11-04,Asset Management,Business Disruption / System Failures,3995.72,227.9,3767.82,bulk
+2024-11-05,Payments & Settlement,Business Disruption / System Failures,3815.84,311.01,3504.83,bulk
+2024-11-07,Payments & Settlement,Business Disruption / System Failures,40449.48,3687.53,36761.95,bulk
+2024-11-09,Technology & Operations,Execution / Delivery / Process Management,7624.27,1869.07,5755.2,bulk
+2024-11-11,Technology & Operations,External Fraud,2525.35,236.73,2288.62,bulk
+2024-11-15,Retail Banking,Clients / Products / Business Practices,19552.45,2994.48,16557.97,bulk
+2024-11-16,Corporate Banking,External Fraud,80446.69,6011.54,74435.15,tail
+2024-11-29,Retail Banking,Execution / Delivery / Process Management,19977.64,4739.4,15238.24,bulk
+2024-12-12,Retail Banking,Execution / Delivery / Process Management,2228.03,546.84,1681.19,bulk
+2024-12-15,Payments & Settlement,External Fraud,91215.42,8160.93,83054.49,tail
+2024-12-17,Payments & Settlement,Clients / Products / Business Practices,81416.65,2219.31,79197.34,tail
+2024-12-17,Payments & Settlement,External Fraud,165542.28,1832.95,163709.33,tail
+2024-12-23,Asset Management,Execution / Delivery / Process Management,15445.79,1502.44,13943.35,bulk
+2024-12-27,Payments & Settlement,External Fraud,26951.75,1612.35,25339.4,bulk

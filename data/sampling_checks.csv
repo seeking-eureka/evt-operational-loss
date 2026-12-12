@@ -1,0 +1,7 @@
+measure,confidence_level,gpd_above_ln_full,gpd_above_ln_trunc,covered,missed_low,n_intervals
+VaR,0.99,0,0.984,NA,NA,NA
+VaR,0.999,0.012,0.786,0.934,0.056,500
+VaR,0.9995,0.022,0.72,NA,NA,NA
+ES,0.99,0.012,0.882,NA,NA,NA
+ES,0.999,0.054,0.696,0.936,0.054,500
+ES,0.9995,0.07,0.672,NA,NA,NA
