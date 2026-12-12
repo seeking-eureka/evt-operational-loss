@@ -27,10 +27,6 @@ stopifnot(
 
 ## Introduction: When the Average Fails You {#sec-intro}
 
-::: {.callout-note}
-## Revised December 2026
-The first version of this analysis, published in June 2026, reported that a log-normal model fell well short of the Generalized Pareto figures. That finding does not stand. The log-normal comparison was set up so that it could not see the large losses, the tail model had not been fitted to its best solution, and one cross-check was described wrongly. The findings below replace the earlier ones.
-:::
 
 A capital committee usually sees one number for the tail of its operational losses. This analysis asks how much of that number comes from the data and how much from the choices made to produce it. It uses a synthetic five-year register of `r comma(n_tot)` losses for NexaCore Financial Technologies (NexaCore), a fictional EU fintech. Because the process that generated the losses is known, every model can also be scored against the true answer, which is never possible with real data.
 

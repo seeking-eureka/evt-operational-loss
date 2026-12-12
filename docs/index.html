@@ -210,19 +210,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="sec-intro" class="level2">
 <h2 class="anchored" data-anchor-id="sec-intro">Introduction: When the Average Fails You</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Revised December 2026
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The first version of this analysis, published in June 2026, reported that a log-normal model fell well short of the Generalized Pareto figures. That finding does not stand. The log-normal comparison was set up so that it could not see the large losses, the tail model had not been fitted to its best solution, and one cross-check was described wrongly. The findings below replace the earlier ones.</p>
-</div>
-</div>
 <p>A capital committee usually sees one number for the tail of its operational losses. This analysis asks how much of that number comes from the data and how much from the choices made to produce it. It uses a synthetic five-year register of 500 losses for NexaCore Financial Technologies (NexaCore), a fictional EU fintech. Because the process that generated the losses is known, every model can also be scored against the true answer, which is never possible with real data.</p>
 <p>Three approaches are compared: a Generalized Pareto Distribution (GPD) fitted to the largest losses by the Peaks-Over-Threshold (POT) method from Extreme Value Theory (EVT), log-normal distributions fitted in different ways, and historical simulation.</p>
 <p>The headline results, at the 99.9th percentile of a single loss:</p>
@@ -745,40 +732,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="fu">## Introduction: When the Average Fails You {#sec-intro}</span></span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="fu">## Revised December 2026</span></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>The first version of this analysis, published in June 2026, reported that a log-normal model fell well short of the Generalized Pareto figures. That finding does not stand. The log-normal comparison was set up so that it could not see the large losses, the tail model had not been fitted to its best solution, and one cross-check was described wrongly. The findings below replace the earlier ones.</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>A capital committee usually sees one number for the tail of its operational losses. This analysis asks how much of that number comes from the data and how much from the choices made to produce it. It uses a synthetic five-year register of <span class="in">`r comma(n_tot)`</span> losses for NexaCore Financial Technologies (NexaCore), a fictional EU fintech. Because the process that generated the losses is known, every model can also be scored against the true answer, which is never possible with real data.</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>Three approaches are compared: a Generalized Pareto Distribution (GPD) fitted to the largest losses by the Peaks-Over-Threshold (POT) method from Extreme Value Theory (EVT), log-normal distributions fitted in different ways, and historical simulation.</span>
 <span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>A capital committee usually sees one number for the tail of its operational losses. This analysis asks how much of that number comes from the data and how much from the choices made to produce it. It uses a synthetic five-year register of <span class="in">`r comma(n_tot)`</span> losses for NexaCore Financial Technologies (NexaCore), a fictional EU fintech. Because the process that generated the losses is known, every model can also be scored against the true answer, which is never possible with real data.</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>The headline results, at the 99.9th percentile of a single loss:</span>
 <span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>Three approaches are compared: a Generalized Pareto Distribution (GPD) fitted to the largest losses by the Peaks-Over-Threshold (POT) method from Extreme Value Theory (EVT), log-normal distributions fitted in different ways, and historical simulation.</span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>The headline results, at the 99.9th percentile of a single loss:</span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Model choice moves the figure by a multiple.** Two defensible log-normal fits give <span class="in">`r eur_k(ln_models_999[["LN-trunc"]]$VaR)`</span> and <span class="in">`r eur_k(ln_models_999[["LN-full"]]$VaR)`</span>. The GPD gives <span class="in">`r eur_k(gpd999$VaR)`</span>. The true value is <span class="in">`r eur_k(cap("True (generator)", 0.999)$VaR)`</span>.</span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The GPD is closest, but imprecise.** Its 95% confidence interval runs from <span class="in">`r eur_k(gpd999$VaR_lo)`</span> to <span class="in">`r eur_k(gpd999$VaR_hi)`</span>.</span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**One register can mislead.** Across <span class="in">`r comma(params$sampling_study$datasets)`</span> fresh five-year registers, the GPD estimate fell within 25% of the truth only <span class="in">`r pct0(simq("GPD", "VaR")$share_within_25)`</span> of the time.</span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**A single loss is not a year.** The annual 99.9% aggregate loss from the GPD-based model is <span class="in">`r eur_m(agg("Spliced GPD")$VaR)`</span>, far above any single-loss figure.</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Model choice moves the figure by a multiple.** Two defensible log-normal fits give <span class="in">`r eur_k(ln_models_999[["LN-trunc"]]$VaR)`</span> and <span class="in">`r eur_k(ln_models_999[["LN-full"]]$VaR)`</span>. The GPD gives <span class="in">`r eur_k(gpd999$VaR)`</span>. The true value is <span class="in">`r eur_k(cap("True (generator)", 0.999)$VaR)`</span>.</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The GPD is closest, but imprecise.** Its 95% confidence interval runs from <span class="in">`r eur_k(gpd999$VaR_lo)`</span> to <span class="in">`r eur_k(gpd999$VaR_hi)`</span>.</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**One register can mislead.** Across <span class="in">`r comma(params$sampling_study$datasets)`</span> fresh five-year registers, the GPD estimate fell within 25% of the truth only <span class="in">`r pct0(simq("GPD", "VaR")$share_within_25)`</span> of the time.</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**A single loss is not a year.** The annual 99.9% aggregate loss from the GPD-based model is <span class="in">`r eur_m(agg("Spliced GPD")$VaR)`</span>, far above any single-loss figure.</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>The practical conclusion for a committee: ask for the range and the method, not only the number.</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="fu">## Insights &amp; Conclusion {#sec-insights}</span></span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>The practical conclusion for a committee: ask for the range and the method, not only the number.</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>**The method moves the answer.** At 99.9%, reasonable-looking choices give single-loss figures from <span class="in">`r eur_k(ln_models_999[["LN-trunc"]]$VaR)`</span> to <span class="in">`r eur_k(ln_models_999[["LN-full"]]$VaR)`</span>, and annual aggregates from <span class="in">`r eur_m(agg("LN-trunc")$VaR)`</span> to <span class="in">`r eur_m(agg("LN-full")$VaR)`</span>. A committee should know which choice produced the number in front of it.</span>
 <span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="fu">## Insights &amp; Conclusion {#sec-insights}</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>**The GPD is the better tool here, within limits.** It was far less biased than either log-normal fit in repeated sampling. It still tends to understate, and five years of data leave a wide interval. Present it as a range.</span>
 <span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>**The method moves the answer.** At 99.9%, reasonable-looking choices give single-loss figures from <span class="in">`r eur_k(ln_models_999[["LN-trunc"]]$VaR)`</span> to <span class="in">`r eur_k(ln_models_999[["LN-full"]]$VaR)`</span>, and annual aggregates from <span class="in">`r eur_m(agg("LN-trunc")$VaR)`</span> to <span class="in">`r eur_m(agg("LN-full")$VaR)`</span>. A committee should know which choice produced the number in front of it.</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>**Historical simulation stops at the largest loss already seen.** It can describe the past but cannot extrapolate beyond it.</span>
 <span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>**The GPD is the better tool here, within limits.** It was far less biased than either log-normal fit in repeated sampling. It still tends to understate, and five years of data leave a wide interval. Present it as a range.</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>For NexaCore, the proportionate step is not to replace the capital framework but to add this comparison to the ICAAP: report the tail estimate with its interval, the threshold sensitivity and at least one competing model, and consider external loss data to narrow the range.</span>
 <span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>**Historical simulation stops at the largest loss already seen.** It can describe the past but cannot extrapolate beyond it.</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="fu">## Where to Go Next {#sec-guide}</span></span>
 <span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>For NexaCore, the proportionate step is not to replace the capital framework but to add this comparison to the ICAAP: report the tail estimate with its interval, the threshold sensitivity and at least one competing model, and consider external loss data to narrow the range.</span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="fu">## Where to Go Next {#sec-guide}</span></span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Data</span><span class="co">](data.qmd)</span>: the loss register, why a good fit in the middle says little about the tail, and how the threshold was chosen.</span>
-<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Models</span><span class="co">](models.qmd)</span>: the GPD fit, its diagnostics, and single-loss estimates against log-normal fits and historical simulation.</span>
-<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Capital</span><span class="co">](capital.qmd)</span>: what repeated sampling shows, the annual aggregate loss, and the regulatory context.</span>
-<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Reproducibility</span><span class="co">](reproducibility.qmd)</span>: how to rebuild the results, and their <span class="co">[</span><span class="ot">limitations</span><span class="co">](reproducibility.qmd#sec-limitations)</span>.</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Data</span><span class="co">](data.qmd)</span>: the loss register, why a good fit in the middle says little about the tail, and how the threshold was chosen.</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Models</span><span class="co">](models.qmd)</span>: the GPD fit, its diagnostics, and single-loss estimates against log-normal fits and historical simulation.</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Capital</span><span class="co">](capital.qmd)</span>: what repeated sampling shows, the annual aggregate loss, and the regulatory context.</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Reproducibility</span><span class="co">](reproducibility.qmd)</span>: how to rebuild the results, and their <span class="co">[</span><span class="ot">limitations</span><span class="co">](reproducibility.qmd#sec-limitations)</span>.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
